@@ -2,7 +2,7 @@ import { ProjectList } from "./Explorer";
 import { useState } from "react";
 import Stage from "./Stage";
 import { work, history, stack, github, linked, email, posts } from "./content";
-import { dsaProfile } from "../data/dsa";
+import { Profiles, Walkthrough } from "./Showcase";
 const digits = (i) => String(i + 1).padStart(2, "0");
 function Section({ title, href, children }) {
   return (
@@ -184,8 +184,7 @@ export function Projects() {
 export function Detail({ index }) {
   const p = work[index],
     next = work[(index + 1) % work.length],
-    [step, set] = useState(0),
-    [pulse, fire] = useState(0);
+    [step, set] = useState(0);
   return (
     <>
       <section>
@@ -204,7 +203,7 @@ export function Detail({ index }) {
         <Stage
           kind="detail"
           selection={{ index, step, path: p.path }}
-          signal={pulse}
+          signal={step + 1}
           action="Next stage"
           onPlay={() => set((step + 1) % 4)}
         />
@@ -214,28 +213,7 @@ export function Detail({ index }) {
           <span key={t}>{t}</span>
         ))}
       </div>
-      <Section title="How it works" />
-      <div className="flow">
-        {p.path.map((label, j) => (
-          <button
-            key={label}
-            aria-pressed={j === step}
-            onClick={() => {
-              set(j);
-              fire(pulse + 1);
-            }}
-          >
-            {digits(j)} {label}
-          </button>
-        ))}
-      </div>
-      <div className="explanation" aria-live="polite">
-        {p.steps.map((text, i) => (
-          <p key={text} hidden={i !== step}>
-            {text}
-          </p>
-        ))}
-      </div>
+      <Walkthrough project={p} step={step} select={set} />
       <div className="pair">
         <div>
           <h2>Outcome</h2>
@@ -409,15 +387,7 @@ export function Dsa() {
       <Section title="Profiles" href="/blog/mastering-binary-search">
         Read the guide
       </Section>
-      {dsaProfile.profiles.map((p) => (
-        <a className="row" href={p.link} key={p.platform}>
-          <b>↗</b>
-          <div>
-            <h3>{p.platform}</h3>
-            <p>{p.username}</p>
-          </div>
-        </a>
-      ))}
+      <Profiles />
     </>
   );
 }
@@ -470,7 +440,10 @@ export function Resume() {
           <div key={p.slug}>
             <a href={"/projects/" + p.slug}>{p.title} ↗</a>
             <p>
-              {p.summary} {p.result} {p.note}
+              {p.summary}{" "}
+              {p.slug === "sakhi-ai"
+                ? "In my résumé benchmarks, hybrid search improved Recall@5 by 25% over vector search alone. With 500 concurrent virtual users, p95 latency stayed below 200 ms. The cache hit rate reached 90%, reducing database queries by 60%."
+                : "My résumé reports 65% lower latency than sequential fetching and 85% test coverage of core API modules."}
             </p>
           </div>
         ))}

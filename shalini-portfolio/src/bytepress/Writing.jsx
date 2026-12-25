@@ -1,3 +1,4 @@
+import { Library } from "./Showcase";
 import { useState, useEffect, lazy, Suspense } from "react";
 import { posts, linked, github, email } from "./content";
 import Stage from "./Stage";
@@ -191,10 +192,14 @@ export function Blog() {
       <section className="short">
         <div>
           <small>Writing / {posts.length} articles</small>
-          <h1>Engineering notes</h1>
+          <h1>
+            Engineering
+            <br />
+            notes<span className="dot">.</span>
+          </h1>
           <p>
-            From binary search to distributed queues, lessons from the systems I
-            study and build.
+            A collection of short reads on algorithms, web development and the
+            systems behind everyday apps.
           </p>
           <label>
             Search articles
@@ -222,17 +227,7 @@ export function Blog() {
         {unavailable && " · Searching titles and summaries only"}
       </p>
       {filtered.length ? (
-        filtered.map((p) => (
-          <a className="row" key={p.slug} href={"/blog/" + p.slug}>
-            <b>{p.minutes}m</b>
-            <div>
-              <small>{p.topic}</small>
-              <h2>{p.title}</h2>
-              <p>{p.excerpt}</p>
-            </div>
-            <span>↗</span>
-          </a>
-        ))
+        <Library items={filtered} />
       ) : (
         <button
           onClick={() => {

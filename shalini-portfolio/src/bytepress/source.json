@@ -1,0 +1,245 @@
+[
+  {
+    "repo": "Sakhi-AI-BACKEND-",
+    "file": "app/services/rag/retrieval.py",
+    "sha": "35eb694d238c0cdb0174aa1bc3e72ba30f2ac038",
+    "parts": [
+      [
+        101,
+        104,
+        "for q in search_queries:\n    processed = self.preprocess_query(q)\n    if processed:\n        query_embeddings.append(self.embed_provider.embed_text(processed))"
+      ],
+      [
+        116,
+        120,
+        "select(DocumentChunk, KnowledgeDocument, KnowledgeSource)\n.join(KnowledgeDocument, DocumentChunk.document_id == KnowledgeDocument.id)\n.join(KnowledgeSource, KnowledgeDocument.source_id == KnowledgeSource.id)\n.filter(KnowledgeSource.active.is_(True))\n.filter(KnowledgeDocument.freshness != FreshnessStatus.SUPERSEDED)"
+      ],
+      [
+        207,
+        214,
+        "s_rank = ranked_semantic.index(cid) + 1 if semantic_scores[cid] >= min_thresh else 1000\nk_rank = ranked_keyword.index(cid) + 1 if keyword_scores[cid] > 0 else 1000\n\n# If it doesn't pass semantic threshold and has no keyword match, discard\nif s_rank == 1000 and k_rank == 1000:\n    continue\n\nrrf_score = (1.0 / (k_rrf + s_rank)) + (1.0 / (k_rrf + k_rank))"
+      ],
+      [
+        233,
+        237,
+        "    meta.similarity_score = round(f_score, 4)\n    scored_chunks.append(meta)\n\nscored_chunks.sort(key=lambda x: x.similarity_score, reverse=True)\ntop_matches = scored_chunks[:k]"
+      ]
+    ]
+  },
+  {
+    "repo": "codingProfileTracker-Backend",
+    "file": "codeprofile-aggregator/backend/controllers/dashboardController.js",
+    "sha": "2c785eda4b16cff9ab7dc560527aca33aa88b7ce",
+    "parts": [
+      [
+        14,
+        19,
+        "try {\n    const user = await User.findById(req.user._id);\n\n    if (!user) {\n        return res.status(404).json({ message: 'User not found' });\n    }"
+      ],
+      [
+        33,
+        36,
+        "leetcodeUsername ? getLeetCodeData(leetcodeUsername).catch(() => ({ error: true })) : Promise.resolve(null),\ncodeforcesHandle ? getCodeforcesData(codeforcesHandle).catch(() => ({ error: true })) : Promise.resolve(null),\ngfgUsername ? getGfgData(gfgUsername).catch(() => ({ error: true })) : Promise.resolve(null),\ngithubUsername ? getGithubData(githubUsername).catch(() => ({ error: true })) : Promise.resolve(null),"
+      ],
+      [
+        50,
+        55,
+        "] = await Promise.all(promises);\n\n// Aggregate Data\nconst getCount = (platform) => (platform && !platform.error) ? (platform.totalSolved || platform.problemsSolved || platform.totalContributions || 0) : 0;\n\nconst totalSolved = getCount(leetcodeData) +"
+      ],
+      [
+        81,
+        89,
+        "platforms: {\n    leetcode: leetcodeData,\n    codeforces: codeforcesData,\n    gfg: gfgData,\n    github: githubData,\n    codechef: codechefData,\n    hackerrank: hackerrankData,\n    hackerearth: hackerearthData\n}"
+      ]
+    ]
+  },
+  {
+    "repo": "YOUR-ADVISER",
+    "file": "backend/src/modules/roadmap/roadmap.service.js",
+    "sha": "ad5eaf6e7c7c171e93833d87b560df5a3aafeca0",
+    "parts": [
+      [
+        21,
+        24,
+        "Target Domain: ${answers.topics || answers.interests || \"Full Stack Development\"}\nCurrent Level: ${answers.aptitude_level || \"Beginner\"}\nCommitment: ${answers.time_commitment || \"5-8 hours/week\"}\nLearning Style: ${answers.learning_ability || \"Visual/Practical\"}"
+      ],
+      [
+        63,
+        65,
+        "model: \"llama3-70b-8192\",\ntemperature: 0.45,\nresponse_format: { type: \"json_object\" }"
+      ],
+      [
+        68,
+        76,
+        "const outputString = chatCompletion.choices[0]?.message?.content || \"{}\";\nconst outputJSON = JSON.parse(outputString);\nconst roadmapArray = outputJSON.roadmap || [];\n\n// Save to DB\ntry {\n  const result = await pool.query(\n    `INSERT INTO roadmaps (user_id, focus_area, content)\n     VALUES ($1, $2, $3)"
+      ],
+      [
+        105,
+        114,
+        "const result = await pool.query(\n  `UPDATE roadmaps \n   SET progress = $1 \n   WHERE id = (\n     SELECT id FROM roadmaps \n     WHERE user_id = $2 \n     ORDER BY created_at DESC \n     LIMIT 1\n   )\n   RETURNING *`,"
+      ]
+    ]
+  },
+  {
+    "repo": "Open-Source-contribution-dashboard",
+    "file": "backend/src/services/contributionService.js",
+    "sha": "2866d244aa397469448afd84cd4b846a4323443b",
+    "parts": [
+      [
+        96,
+        101,
+        "const [user, repos, events, pullRequests] = await Promise.all([\n  this.githubService.getUserProfile(username),\n  this.githubService.getUserRepos(username),\n  this.githubService.getUserEvents(username),\n  this.githubService.getPullRequestStats(username)\n]);"
+      ],
+      [
+        182,
+        190,
+        "return Object.entries(languageTotals)\n  .map(([name, bytes], index) => ({\n    name,\n    bytes,\n    value: Number(((bytes / totalBytes) * 100).toFixed(2)),\n    color: LANGUAGE_COLORS[index % LANGUAGE_COLORS.length]\n  }))\n  .sort((a, b) => b.value - a.value)\n  .slice(0, 8);"
+      ],
+      [
+        155,
+        159,
+        "const activeRepos = repositories.filter((repo) => !repo.isArchived).length;\nconst prSuccessRate =\n  pullRequests.totalPRs === 0\n    ? 0\n    : Number(((pullRequests.mergedPRs / pullRequests.totalPRs) * 100).toFixed(2));"
+      ],
+      [
+        110,
+        118,
+        "const topRepositories = mappedRepos\n  .slice()\n  .sort((a, b) => b.stars - a.stars)\n  .slice(0, 8);\n\nconst recentRepositories = mappedRepos\n  .slice()\n  .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt))\n  .slice(0, 8);"
+      ]
+    ]
+  },
+  {
+    "repo": "email-ai-generator",
+    "file": "app/generate_reply.py",
+    "sha": "7b27fdc97bba040fd398ccdb00ee6731abe54771",
+    "parts": [
+      [
+        50,
+        53,
+        "def retrieve_context(self, incoming_email: str, top_k: int = 3) -> List[Dict[str, Any]]:\n    query_embedding = self.embedding_model.encode([incoming_email], convert_to_numpy=True)\n    query_embedding = np.asarray(query_embedding, dtype=\"float32\")\n    faiss.normalize_L2(query_embedding)"
+      ],
+      [
+        55,
+        60,
+        "_, indices = self.index.search(query_embedding, top_k)\nexamples: List[Dict[str, Any]] = []\nfor idx in indices[0]:\n    if idx != -1:\n        examples.append(self.mappings[int(idx)])\nreturn examples"
+      ],
+      [
+        82,
+        87,
+        "if examples:\n    prompt += \"Use the following similar historical examples as style and policy guidance.\\n\\n\"\n    for index, example in enumerate(examples, start=1):\n        prompt += f\"--- Example {index} ---\\n\"\n        prompt += f\"Similar Incoming Email: {example['incoming_email']}\\n\"\n        prompt += f\"Ideal Reply: {example['ideal_reply']}\\n\\n\""
+      ],
+      [
+        93,
+        102,
+        "if self.generative_model is None:\n    return self._fallback_reply(incoming_email, examples)\n\ntry:\n    response = self.generative_model.generate_content(prompt)\n    text = getattr(response, \"text\", \"\")\n    return text.strip() or self._fallback_reply(incoming_email, examples)\nexcept Exception as exc:\n    print(f\"Gemini generation failed: {exc}\")\n    return self._fallback_reply(incoming_email, examples)"
+      ]
+    ]
+  },
+  {
+    "repo": "resume-maker",
+    "file": "backend/utils/atsEngine.js",
+    "sha": "645d1e8bdab17f5be15f5d4ed57e54989a16ee69",
+    "parts": [
+      [
+        71,
+        74,
+        "const calculateComprehensiveATSReport = (text, role, companyType = 'GENERAL') => {\n  const tokens = tokenize(text);\n  const normalizedText = text.toLowerCase();\n  const roleData = JOB_KEYWORDS[role] || JOB_KEYWORDS['SDE 1 (Software Development Engineer I)'];"
+      ],
+      [
+        76,
+        79,
+        "// Keyword Analysis\nconst matchedSkills = roleData.skills.filter(s => normalizedText.includes(s.toLowerCase()));\nconst missingSkills = roleData.skills.filter(s => !normalizedText.includes(s.toLowerCase()));"
+      ],
+      [
+        84,
+        89,
+        "// Analyzers\nconst edu = analyzeEducation(text);\nconst summaryAnalysis = analyzeSummary(text.substring(0, 500)); // Assume summary is at start\n\n// Calculate Sub-scores\nconst skillScore = (matchedSkills.length / roleData.skills.length) * 100;"
+      ],
+      [
+        99,
+        103,
+        "skillAnalysis: {\n  score: Math.round(skillScore),\n  matched: matchedSkills,\n  missing: missingSkills\n},"
+      ]
+    ]
+  },
+  {
+    "repo": "GlamNow",
+    "file": "backend/app/modules/bookings/service.py",
+    "sha": "3971f0c01fcbb801d1b8b1281ccf3ef44b3ba4dc",
+    "parts": [
+      [
+        229,
+        233,
+        "# Idempotency check: Return existing booking if same idempotency key is submitted\nexisting = await self.get_booking_by_idempotency_key(data.idempotency_key)\nif existing:\n    return existing"
+      ],
+      [
+        279,
+        284,
+        "slot_stmt = (\n    select(AppointmentSlot)\n    .where(AppointmentSlot.id == data.slot_id)\n    .with_for_update()\n)\nslot = (await self.db.execute(slot_stmt)).scalar_one_or_none()"
+      ],
+      [
+        294,
+        300,
+        "if slot.status != SlotStatus.AVAILABLE:\n    raise ConflictError(\"The selected appointment slot is no longer available.\")\n\n# Hold slot\nslot.status = SlotStatus.RESERVED\nslot.reserved_by_user_id = customer.id\nslot.reservation_expires_at = hold_expires_at"
+      ],
+      [
+        437,
+        445,
+        "now_utc = datetime.now(timezone.utc)\nhold_exp = _ensure_utc(booking.hold_expires_at)\nif booking.status != BookingStatus.HOLD_RESERVED or (hold_exp and hold_exp < now_utc):\n    if booking.status == BookingStatus.HOLD_RESERVED:\n        await self.record_status_transition(\n            booking, BookingStatus.EXPIRED, customer.id, UserRole.CUSTOMER.value, \"Hold expired\"\n        )\n        await self.db.commit()\n    raise ConflictError(\"Reservation hold has expired. Please select a time slot again.\")"
+      ]
+    ]
+  },
+  {
+    "repo": "DSA_Learning_And_Practice",
+    "file": "rotatearry.cpp",
+    "sha": "a92fc0b231623f8b4d9f35a4b584a2dfcb067fc4",
+    "parts": [
+      [
+        3,
+        5,
+        "void rotate(vector<int>& nums, int k) {\n   int n=nums.size();\n    k=k%n;"
+      ],
+      [
+        6,
+        6,
+        "reverse(nums.begin(),nums.begin()+n-k);"
+      ],
+      [
+        7,
+        7,
+        "reverse(nums.begin()+n-k,nums.end());"
+      ],
+      [
+        8,
+        8,
+        "reverse(nums.begin(),nums.end());"
+      ]
+    ]
+  },
+  {
+    "repo": "shalini_portfolio",
+    "file": "shalini-portfolio/scripts/prerender-routes.mjs",
+    "sha": "97bcc11bf6dd2f1f1db6f9f925c5e34a98597f89",
+    "parts": [
+      [
+        4,
+        10,
+        "await build({\n  build: {\n    ssr: \"src/render.jsx\",\n    outDir: \"dist/.ssr\",\n    copyPublicDir: false,\n    write: false,\n  },"
+      ],
+      [
+        16,
+        19,
+        "const { paths, render } = await import(\"../node_modules/.bytepress-render.mjs\");\nconst template = await readFile(\"dist/index.html\", \"utf8\");\nfor (const path of [...paths, \"/404\"]) {\n  if (!/^\\/(?:[\\w-]+(?:\\/[\\w-]+)?)?$/.test(path)) throw Error(path);"
+      ],
+      [
+        20,
+        22,
+        "const target = \"dist\" + (path === \"/\" ? \"/index\" : path) + \".html\";\nawait mkdir(dirname(target), { recursive: true });\nawait writeFile(target, render(path, template));"
+      ],
+      [
+        25,
+        30,
+        "await writeFile(\n  \"dist/sitemap.xml\",\n  '<?xml version=\"1.0\" encoding=\"UTF-8\"?>\\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\\n' +\n    paths.map((p) => \"<url><loc>\" + base + p + \"</loc></url>\").join(\"\\n\") +\n    \"\\n</urlset>\",\n);"
+      ]
+    ]
+  }
+]

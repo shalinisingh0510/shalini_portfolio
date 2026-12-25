@@ -1,3 +1,4 @@
+import { connect } from "./stageDriver";
 import { useRef, useState, useEffect } from "react";
 const labels = {
   home: "Wave to Byte",
@@ -40,26 +41,15 @@ export default function Stage({
     preference();
     document.documentElement.classList.toggle("still", savedPause());
     motion.addEventListener("change", preference);
-    import("./scene.js")
-      .then(({ mountScene }) => {
-        if (dead) return;
-        model.current = mountScene(el, kind, initial.current);
-        model.current.pause(motion.matches || savedPause());
-        const canvas = el.querySelector("canvas");
-        canvas?.addEventListener("webglcontextrestored", () => {
-          if (!dead) setStatus("live");
-        });
-        canvas?.addEventListener("webglcontextlost", () => {
-          if (!dead) {
-            model.current?.pause(true);
-            setStatus("still");
-          }
-        });
-        setStatus("live");
-      })
-      .catch(() => {
-        if (!dead) setStatus("still");
-      });
+    model.current = connect(
+      el,
+      kind,
+      initial.current,
+      motion.matches || savedPause(),
+      (value) => {
+        if (!dead) setStatus(value);
+      },
+    );
     return () => {
       dead = true;
       motion.removeEventListener("change", preference);

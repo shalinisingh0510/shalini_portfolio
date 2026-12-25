@@ -73,7 +73,18 @@ for (const url of urls) {
       path + " has no article body",
     );
   }
+  if (path === "/blog")
+    assert.equal(html.match(/class="issue"/g)?.length, articles.length);
+  if (path === "/dsa") assert.equal(html.match(/class="identity"/g)?.length, 4);
   if (path.startsWith("/projects/")) {
+    const samples = html.match(/class="trace"/g);
+    assert.equal(samples?.length, 4, path);
+    const links = new Set(
+      html.match(
+        /https:\/\/github\.com\/[^"]+\/blob\/[a-f0-9]{40}\/[^"]+#L\d+-L\d+/g,
+      ),
+    );
+    assert.equal(links.size, samples.length, path);
     assert.equal(data["@type"], "SoftwareSourceCode");
     assert(data.codeRepository.startsWith("https://github.com/"));
   }

@@ -1,5 +1,5 @@
 import * as T from "three";
-export function mountScene(stage, kind, initial) {
+export function mountScene(canvas, kind, initial, ratio, onTap, present) {
   let selection = initial;
   const { PI, sin, cos, abs, pow } = Math,
     TAU = PI * 2;
@@ -87,7 +87,10 @@ export function mountScene(stage, kind, initial) {
     return mesh(g, new T.TorusGeometry(r, d, 10, 80), c, ...a);
   }
   function tex(draw, size = 256) {
-    let el = document.createElement("canvas");
+    let el =
+      typeof document === "undefined"
+        ? new OffscreenCanvas(size, size)
+        : document.createElement("canvas");
     el.width = el.height = size;
     draw(el.getContext("2d"), size);
     let t = new T.CanvasTexture(el);
@@ -835,18 +838,12 @@ export function mountScene(stage, kind, initial) {
     contact: () => messenger(false),
     missing: () => messenger(true),
   };
-  renderer = new T.WebGLRenderer({ alpha: true, antialias: true });
-  renderer.setPixelRatio(
-    Math.min(
-      matchMedia("(pointer:coarse)").matches ? 1.35 : 1.65,
-      devicePixelRatio,
-    ),
-  );
+  renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(ratio);
   lighting();
   builders[kind]();
   if (!["home", "dsa"].includes(kind)) shade(rig, 6.1, 1, 0, -2.65, 0, 0.32);
-  const canvas = renderer.domElement;
-  stage.append(canvas);
+
   let paused = false,
     visible = false,
     clock = 0.55,
@@ -860,45 +857,52 @@ export function mountScene(stage, kind, initial) {
     rig.rotation.y = yaw;
     animate(clock * 0.64);
     renderer.render(scene, camera);
+    if (fence) gl.deleteSync(fence);
+    fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.flush();
+    run();
   }
-  function resize() {
-    const w = stage.clientWidth,
-      h = stage.clientHeight;
-    if (!w || !h) return;
+  let width, height;
+  function resize(w, h) {
+    if (!w || !h || (w === width && h === height)) return;
+    width = w;
+    height = h;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     rig.scale.setScalar(Math.min(1, camera.aspect * 0.99));
     renderer.setSize(w, h, false);
     draw();
   }
+  // Keep at most one animated frame in flight. Slow GPUs can skip stale poses
+  // rather than queuing draw calls behind input and page compositing.
+  const gl = renderer.getContext();
+  let fence = null;
   function tick(now) {
     request = 0;
-    if (paused || !visible || document.hidden) return;
+    if (fence) {
+      if (gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED) {
+        run();
+        return;
+      }
+      gl.deleteSync(fence);
+      fence = null;
+      present?.();
+    }
+    if (paused || !visible) return;
     if (now - prev >= 30) {
-      draw(Math.min(0.06, (now - prev) / 1000));
+      draw(Math.min(0.14, (now - prev) / 1000));
       prev = now;
     }
     run();
   }
   function run() {
-    if (!request && !paused && visible && !document.hidden)
+    if (!request && (fence || (!paused && visible)))
       request = requestAnimationFrame(tick);
   }
-  const ro = new ResizeObserver(resize),
-    io = new IntersectionObserver(([v]) => {
-      visible = v.isIntersecting;
-      run();
-    });
-  ro.observe(stage);
-  io.observe(stage);
-  resize();
-  const signal = new AbortController();
-  document.addEventListener("visibilitychange", run, { signal: signal.signal });
   const ray = new T.Raycaster();
   function point(e) {
-    const b = stage.getBoundingClientRect();
-    pointer.x = (2 * (e.clientX - b.left)) / b.width - 1;
-    pointer.y = 1 - (2 * (e.clientY - b.top)) / b.height;
+    pointer.x = 2 * e.x - 1;
+    pointer.y = 1 - 2 * e.y;
   }
   function trigger(id) {
     impulse = paused ? 0 : 1;
@@ -908,12 +912,12 @@ export function mountScene(stage, kind, initial) {
       draw();
     }
   }
-  canvas.onpointerdown = (e) => {
+  const events = {};
+  events.pointerdown = (e) => {
     point(e);
     down = [e.clientX, e.clientY, drag];
-    canvas.setPointerCapture(e.pointerId);
   };
-  canvas.onpointermove = (e) => {
+  events.pointermove = (e) => {
     point(e);
     if (down) drag = down[2] + (e.clientX - down[0]) * 0.013;
     if (paused && down) {
@@ -921,7 +925,7 @@ export function mountScene(stage, kind, initial) {
       draw();
     }
   };
-  canvas.ondblclick = () => {
+  events.dblclick = () => {
     drag = 0;
     pointer.x = 0;
     pointer.y = 0;
@@ -930,23 +934,33 @@ export function mountScene(stage, kind, initial) {
       draw();
     }
   };
-  canvas.onpointerleave = () => {
+  events.pointerleave = () => {
     if (!down) {
       pointer.x = 0;
       pointer.y = 0;
     }
   };
-  canvas.onpointercancel = () => (down = null);
-  canvas.onpointerup = (e) => {
+  events.pointercancel = () => (down = null);
+  events.pointerup = (e) => {
     if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 9) {
       ray.setFromCamera(pointer, camera);
       trigger(ray.intersectObjects(hit)[0]?.object.userData.index);
-      stage.dispatchEvent(new Event("modeltap"));
+      onTap();
     }
     down = null;
   };
   return {
     trigger,
+    resize,
+    input(e) {
+      events[e.type]?.(e);
+    },
+    visibility(value) {
+      visible = value;
+      prev = 0;
+      run();
+    },
+
     select(value) {
       if (value !== undefined) {
         selection = value;
@@ -960,18 +974,15 @@ export function mountScene(stage, kind, initial) {
       run();
     },
     dispose() {
-      signal.abort();
-      ro.disconnect();
-      io.disconnect();
       cancelAnimationFrame(request);
       scene.traverse((o) => {
         o.geometry?.dispose();
         o.material?.map?.dispose();
         o.material?.dispose();
       });
+      if (fence) gl.deleteSync(fence);
       renderer.dispose();
       renderer.forceContextLoss();
-      canvas.remove();
     },
   };
 }
