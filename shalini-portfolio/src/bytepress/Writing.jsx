@@ -1,10 +1,22 @@
 import { useState, useEffect, lazy, Suspense } from "react";
 import { posts, linked, github, email } from "./content";
 import Stage from "./Stage";
-const Markdown = import.meta.env.DEV ? lazy(() => import("./Markdown")) : null;
+const Markdown = import.meta.env.DEV
+  ? lazy(async () => {
+      const [{ default: Article }, { default: articles }] = await Promise.all([
+        import("./Markdown"),
+        import("./articles.json"),
+      ]);
+      return {
+        default: ({ index }) => <Article text={articles[index].content} />,
+      };
+    })
+  : null;
 const preview = import.meta.env.DEV || import.meta.env.VITE_PREVIEW === "true";
 const database = preview ? null : () => import("../services/supabaseClient");
 const service = preview ? null : () => import("../services/blogService");
+const canonicalLink = () =>
+  document.querySelector('link[rel="canonical"]')?.href || location.href;
 const topics = ["All", ...new Set(posts.map((p) => p.topic))];
 function Submit({ type, onDone }) {
   const [status, report] = useState(""),
@@ -74,7 +86,7 @@ function Submit({ type, onDone }) {
     }
   }
   return (
-    <form onSubmit={send}>
+    <form method="post" onSubmit={send}>
       {preview && (
         <p className="notice">Preview mode · Submissions are disabled</p>
       )}
@@ -158,10 +170,18 @@ export function Contact() {
 export function Blog() {
   const [topic, set] = useState("All"),
     [q, search] = useState("");
+  const [bodies, load] = useState(null);
+  const [unavailable, fail] = useState(false);
+  useEffect(() => {
+    if (import.meta.env.SSR || !q.trim() || bodies || unavailable) return;
+    import("./articles.json")
+      .then(({ default: items }) => load(items.map((p) => p.content)))
+      .catch(() => fail(true));
+  }, [q, bodies, unavailable]);
   const filtered = posts.filter(
-    (p) =>
+    (p, i) =>
       (topic === "All" || topic === p.topic) &&
-      [p.title, p.topic, p.excerpt, p.content]
+      [p.title, p.topic, p.excerpt, bodies?.[i]]
         .join(" ")
         .toLowerCase()
         .includes(q.trim().toLowerCase()),
@@ -195,11 +215,16 @@ export function Blog() {
           </button>
         ))}
       </div>
-      <p role="status">{filtered.length} results</p>
+      <p role="status">
+        {q.trim() && !bodies && !unavailable
+          ? "Searching articles…"
+          : filtered.length + " results"}
+        {unavailable && " · Searching titles and summaries only"}
+      </p>
       {filtered.length ? (
         filtered.map((p) => (
           <a className="row" key={p.slug} href={"/blog/" + p.slug}>
-            <b>{Math.ceil(p.content.split(/\s+/).length / 210)}m</b>
+            <b>{p.minutes}m</b>
             <div>
               <small>{p.topic}</small>
               <h2>{p.title}</h2>
@@ -228,7 +253,8 @@ export function Blog() {
 export function Post({ index, html }) {
   const p = posts[index],
     next = posts[(index + 1) % posts.length];
-  const [comments, set] = useState([]),
+  const [loading, setLoading] = useState(!preview),
+    [comments, set] = useState([]),
     [likes, count] = useState(0),
     [liked, like] = useState(false),
     [status, report] = useState(""),
@@ -241,11 +267,21 @@ export function Post({ index, html }) {
         const data = await api.fetchBlogPost(p.slug);
         if (ignore) return;
         if (!data) return report("Discussion unavailable.");
-        set(data.comments);
+        set((current) => [
+          ...current.filter(
+            (c) => !data.comments.some((item) => item.id === c.id),
+          ),
+          ...data.comments,
+        ]);
         count(data.likeCount);
         like(api.isPostLiked(p.id));
       })
-      .catch(() => report("Discussion unavailable."));
+      .catch(() => {
+        if (!ignore) report("Discussion unavailable.");
+      })
+      .finally(() => {
+        if (!ignore) setLoading(false);
+      });
     return () => {
       ignore = true;
     };
@@ -260,7 +296,7 @@ export function Post({ index, html }) {
       const r = await (await service()).likeBlogPost(p.id);
       if (r.liked !== liked) {
         like(r.liked);
-        count((n) => Math.max(0, n + (r.liked ? 1 : -1)));
+        if (!r.unchanged) count((n) => Math.max(0, n + (r.liked ? 1 : -1)));
       } else report("Unable to update this like.");
     } catch {
       report("Could not update this like.");
@@ -281,8 +317,7 @@ export function Post({ index, html }) {
           <a href="/blog">← Writing</a>
           <h1>{p.title}</h1>
           <small>
-            {p.topic} · {Math.ceil(p.content.split(/\s+/).length / 210)} min
-            read
+            {p.topic} · {p.minutes} min read
           </small>
           <p>
             By Shalini Kumari ·{" "}
@@ -322,21 +357,25 @@ export function Post({ index, html }) {
         ) : (
           <div className="prose">
             <Suspense fallback={<p>Opening article…</p>}>
-              {Markdown ? <Markdown text={p.content} /> : p.content}
+              {Markdown ? <Markdown index={index} /> : p.excerpt}
             </Suspense>
           </div>
         )}
         <div className="actions">
-          <button disabled={busy} onClick={toggle} aria-pressed={liked}>
+          <button
+            disabled={busy || loading}
+            onClick={toggle}
+            aria-pressed={liked}
+          >
             {liked ? "Unlike" : "Like"} · {likes}
           </button>
           <button
             onClick={async () => {
               try {
-                await navigator.clipboard.writeText(location.href);
+                await navigator.clipboard.writeText(canonicalLink());
                 report("Link copied.");
               } catch {
-                report(location.href);
+                report(canonicalLink());
               }
             }}
           >

@@ -1,3 +1,4 @@
+import { articleTitles } from "./bytepress/titles";
 import { renderToString, renderToStaticMarkup } from "react-dom/server";
 import App from "./App";
 import ArticleText from "./bytepress/Markdown";
@@ -19,9 +20,11 @@ const escape = (s) =>
     .replaceAll(">", "&gt;");
 export function render(path, template) {
   const [kind, label, description, index] = lookup(path);
-  const title = label.includes("Shalini Kumari")
-    ? label
-    : label + " | Shalini Kumari";
+  const shortTitle =
+    kind === "post" ? articleTitles[posts[index].slug] || label : label;
+  const title = shortTitle.includes("Shalini Kumari")
+    ? shortTitle
+    : shortTitle + " | Shalini Kumari";
   const url = base + path,
     image = base + "/byte/share.jpg";
   const post = kind === "post" ? posts[index] : null;
@@ -34,6 +37,8 @@ export function render(path, template) {
     name: "Shalini Kumari",
     url: base + "/",
     sameAs: [github, linked],
+    jobTitle: "Software Developer",
+    image: base + "/shalini-kumari-alard-university.jpg",
   };
   const project = kind === "detail" ? work[index] : null;
   const trail = [

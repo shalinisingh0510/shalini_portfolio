@@ -133,13 +133,15 @@ const entries = Object.entries(pages).map(([url, [kind, title, , i]]) => ({
     title,
     ...(kind === "detail" ? work[i].tech : []),
     kind === "post" ? posts[i].topic : "",
-    url === "/resume"
-      ? "cv pdf"
-      : url === "/projects"
-        ? "work"
-        : url === "/blog"
-          ? "writing"
-          : "",
+    url === "/"
+      ? "home"
+      : url === "/resume"
+        ? "cv pdf"
+        : url === "/projects"
+          ? "work"
+          : url === "/blog"
+            ? "writing"
+            : "",
   ]
     .join(" ")
     .toLowerCase(),

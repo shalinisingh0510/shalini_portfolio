@@ -1,5 +1,5 @@
-import articles from "./articles.json";
-import { projects as previous } from "../data/projects";
+import articles from "virtual:article-index";
+
 export const github = "https://github.com/shalinisingh0510";
 export const linked = "https://www.linkedin.com/in/shalini-kumari-61190830a/";
 export const email = "shalinishareyasingh@gmail.com";
@@ -26,7 +26,9 @@ export const work = [
     note: "Atomic PostgreSQL upserts prevented duplicate records in 10,000 simulated retries. Versioned cache keys achieved a 90% hit rate and cut database queries by 60%.",
   },
   {
-    ...previous[1],
+    title: "Coding Profile Tracker",
+    repo: "codingProfileTracker-frontend",
+    liveLink: "https://coding-profile-tracker-frontend.vercel.app/",
     slug: "coding-profile-tracker",
     backend: "codingProfileTracker-Backend",
     tech: [
@@ -52,7 +54,17 @@ export const work = [
     note: "Failure simulations kept healthy providers available. Automated tests covered 85% of the core API modules.",
   },
   {
-    ...previous[0],
+    title: "Your Advisor",
+    repo: "YOUR-ADVISER",
+    liveLink: "https://your-adviser-ow9p.vercel.app/",
+    tech: [
+      "React",
+      "Node.js",
+      "Express",
+      "PostgreSQL",
+      "Groq AI",
+      "Tailwind CSS",
+    ],
     slug: "your-advisor",
     summary:
       "A learning roadmap that starts with a career goal and keeps notes alongside progress.",
@@ -68,7 +80,9 @@ export const work = [
     note: "The frontend runs on Vercel and the API runs on Render. JWT authentication ties saved work to the student.",
   },
   {
-    ...previous[4],
+    repo: "Open-Source-contribution-dashboard",
+    liveLink: "https://open-source-contribution-dashboard.vercel.app/",
+    tech: ["React", "Node.js", "Express", "Recharts", "GitHub API"],
     slug: "open-source-dashboard",
     title: "Open Source Dashboard",
     summary:
@@ -136,7 +150,8 @@ export const work = [
     note: "Service availability and location shape the booking experience.",
   },
   {
-    ...previous[3],
+    title: "DSA Practice Tracker",
+    tech: ["C++", "Data Structures", "Algorithms"],
     slug: "dsa-practice-tracker",
     link: github + "/DSA_Learning_And_Practice",
     summary:
@@ -153,7 +168,8 @@ export const work = [
     note: "Try the interactive binary search on the DSA page to step through a solution.",
   },
   {
-    ...previous[2],
+    repo: "shalini_portfolio",
+    liveLink: "https://www.shalinikumari.in/",
     slug: "portfolio",
     title: "Shalini’s Portfolio",
     tech: ["React", "Three.js", "Vite", "Supabase"],
@@ -281,13 +297,7 @@ work.forEach(
   (p, i) => (pages["/projects/" + p.slug] = ["detail", p.title, p.summary, i]),
 );
 posts.forEach(
-  (p, i) =>
-    (pages["/blog/" + p.slug] = [
-      "post",
-      p.title,
-      p.excerpt || p.content.slice(0, 155),
-      i,
-    ]),
+  (p, i) => (pages["/blog/" + p.slug] = ["post", p.title, p.excerpt, i]),
 );
 export const lookup = (path) =>
   pages[path] || ["missing", "Page not found", "This page is unavailable."];

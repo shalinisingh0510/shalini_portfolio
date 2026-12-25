@@ -83,20 +83,17 @@ export default async function handler(req, res) {
       ].join("\n"),
     });
 
-    // Auto-reply to sender (non-blocking for your primary inbox notification).
+    // Keep the confirmation fixed so submissions cannot relay arbitrary text.
     try {
       await transporter.sendMail({
         from: `"Shalini Kumari" <${gmailUser}>`,
         to: safeEmail,
         subject: "Thanks for contacting Shalini Kumari",
         text: [
-          `Hi ${safeName},`,
+          "Hello,",
           "",
           "Thanks for reaching out through my portfolio website.",
           "I have received your message and will get back to you soon.",
-          "",
-          "Your message summary:",
-          safeMessage,
           "",
           "Best regards,",
           "Shalini Kumari",

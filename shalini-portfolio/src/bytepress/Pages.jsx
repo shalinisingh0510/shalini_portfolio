@@ -155,6 +155,9 @@ export function Projects() {
             Projects / {digits(i)} of {digits(work.length - 1)}
           </small>
           <h1 aria-live="polite" key={p.slug}>
+            <span className="sr-only">
+              Software projects by Shalini Kumari ·{" "}
+            </span>
             {p.title}
           </h1>
           <p>{p.summary}</p>
@@ -298,7 +301,10 @@ export function Experience() {
       <section>
         <div>
           <small>Experience / {history[i][0]}</small>
-          <h1 aria-live="polite">{history[i][1]}</h1>
+          <h1 aria-live="polite">
+            <span className="sr-only">Engineering experience · </span>
+            {history[i][1]}
+          </h1>
           <p>{history[i][2]}</p>
           <a href="/resume">Full résumé ↗</a>
         </div>
@@ -403,19 +409,15 @@ export function Dsa() {
       <Section title="Profiles" href="/blog/mastering-binary-search">
         Read the guide
       </Section>
-      {dsaProfile.profiles
-        .filter((p) =>
-          /Geeks|LeetCode|Codeforces|Instagram|LinkedIn/.test(p.platform),
-        )
-        .map((p) => (
-          <a className="row" href={p.link} key={p.platform}>
-            <b>↗</b>
-            <div>
-              <h3>{p.platform}</h3>
-              <p>{p.username}</p>
-            </div>
-          </a>
-        ))}
+      {dsaProfile.profiles.map((p) => (
+        <a className="row" href={p.link} key={p.platform}>
+          <b>↗</b>
+          <div>
+            <h3>{p.platform}</h3>
+            <p>{p.username}</p>
+          </div>
+        </a>
+      ))}
     </>
   );
 }

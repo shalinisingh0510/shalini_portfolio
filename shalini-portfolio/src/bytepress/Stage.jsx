@@ -45,7 +45,11 @@ export default function Stage({
         if (dead) return;
         model.current = mountScene(el, kind, initial.current);
         model.current.pause(motion.matches || savedPause());
-        el.querySelector("canvas")?.addEventListener("webglcontextlost", () => {
+        const canvas = el.querySelector("canvas");
+        canvas?.addEventListener("webglcontextrestored", () => {
+          if (!dead) setStatus("live");
+        });
+        canvas?.addEventListener("webglcontextlost", () => {
           if (!dead) {
             model.current?.pause(true);
             setStatus("still");

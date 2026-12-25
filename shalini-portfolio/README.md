@@ -1,16 +1,15 @@
-# React + Vite
+# Shalini Kumari | Bytepress
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The Vite and React app lives in this directory. Production runs on [www.shalinikumari.in](https://www.shalinikumari.in/) through the repository's Vercel integration.
 
-Currently, two official plugins are available:
+## Local review
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Use Node 22.12 or later and run `npm ci`, `npm run lint`, `npm run build:preview`, then `npm run preview`. Open [the local preview](http://127.0.0.1:5821). The preview build uses the published snapshot and disables submissions. The preview server serves whatever was most recently built, so use the preview build for interaction tests.
 
-## React Compiler
+## Production
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Run `npm run build` with VITE_SUPABASE_URL and either VITE_SUPABASE_ANON_KEY or VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY. Store the mail settings GMAIL_APP_PASSWORD, GMAIL_USER and CONTACT_TO_EMAIL only in the function environment. Never prefix mail credentials with VITE_.
 
-## Expanding the ESLint configuration
+The production build reads published articles, generates individual pages, creates robots.txt and the sitemap, and checks the generated HTML. Rebuild after publishing, updating or withdrawing an article. The optional short search titles in `src/bytepress/titles.js` do not replace article headlines. Project data and route metadata live in `src/bytepress/content.js`.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+The files under `supabase/` are database setup references. The build never applies those SQL files. Verify policies in the actual project before any database changes. The original anonymous likes policy in `blog-extend.sql` permits unrestricted deletion and should not be used as an ownership check.
