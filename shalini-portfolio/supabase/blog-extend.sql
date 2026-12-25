@@ -12,7 +12,7 @@ BEGIN
   END IF;
 END $$;
 
--- Blog Likes (anonymous, one per device via fingerprint)
+-- Blog Likes (anonymous, writes through portfolio_like only)
 CREATE TABLE IF NOT EXISTS public.blog_likes (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   post_id uuid NOT NULL REFERENCES public.blog_posts(id) ON DELETE CASCADE,
@@ -24,27 +24,6 @@ CREATE TABLE IF NOT EXISTS public.blog_likes (
 CREATE INDEX IF NOT EXISTS idx_blog_likes_post_id ON public.blog_likes (post_id);
 
 ALTER TABLE public.blog_likes ENABLE ROW LEVEL SECURITY;
-
-DROP POLICY IF EXISTS "Public can insert likes" ON public.blog_likes;
-CREATE POLICY "Public can insert likes"
-ON public.blog_likes
-FOR INSERT
-TO anon, authenticated
-WITH CHECK (true);
-
-DROP POLICY IF EXISTS "Public can read likes" ON public.blog_likes;
-CREATE POLICY "Public can read likes"
-ON public.blog_likes
-FOR SELECT
-TO anon, authenticated
-USING (true);
-
-DROP POLICY IF EXISTS "Public can delete own likes" ON public.blog_likes;
-CREATE POLICY "Public can delete own likes"
-ON public.blog_likes
-FOR DELETE
-TO anon, authenticated
-USING (true);
 
 -- Blog Comments
 CREATE TABLE IF NOT EXISTS public.blog_comments (
@@ -59,16 +38,4 @@ CREATE INDEX IF NOT EXISTS idx_blog_comments_post_id ON public.blog_comments (po
 
 ALTER TABLE public.blog_comments ENABLE ROW LEVEL SECURITY;
 
-DROP POLICY IF EXISTS "Public can insert comments" ON public.blog_comments;
-CREATE POLICY "Public can insert comments"
-ON public.blog_comments
-FOR INSERT
-TO anon, authenticated
-WITH CHECK (true);
-
-DROP POLICY IF EXISTS "Public can read comments" ON public.blog_comments;
-CREATE POLICY "Public can read comments"
-ON public.blog_comments
-FOR SELECT
-TO anon, authenticated
-USING (true);
+-- Apply portfolio-permissions.sql to grant public access.

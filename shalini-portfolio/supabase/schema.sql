@@ -1,7 +1,7 @@
 -- Run this in Supabase SQL Editor.
 -- It creates contact + blog tables with RLS and sensible defaults.
 
-create extension if not exists pgcrypto;
+-- Apply blog-extend.sql and portfolio-permissions.sql next.
 
 create or replace function public.set_updated_at()
 returns trigger
@@ -41,19 +41,8 @@ to anon, authenticated
 with check (true);
 
 drop policy if exists "Allow authenticated read contact messages" on public.contact_messages;
-create policy "Allow authenticated read contact messages"
-on public.contact_messages
-for select
-to authenticated
-using (true);
 
 drop policy if exists "Allow authenticated update contact messages" on public.contact_messages;
-create policy "Allow authenticated update contact messages"
-on public.contact_messages
-for update
-to authenticated
-using (true)
-with check (true);
 
 create table if not exists public.blog_categories (
   id uuid primary key default gen_random_uuid(),
@@ -122,12 +111,6 @@ to anon, authenticated
 using (true);
 
 drop policy if exists "Authenticated can manage categories" on public.blog_categories;
-create policy "Authenticated can manage categories"
-on public.blog_categories
-for all
-to authenticated
-using (true)
-with check (true);
 
 drop policy if exists "Public can read published posts" on public.blog_posts;
 create policy "Public can read published posts"
@@ -137,12 +120,6 @@ to anon, authenticated
 using (is_published = true);
 
 drop policy if exists "Authenticated can manage posts" on public.blog_posts;
-create policy "Authenticated can manage posts"
-on public.blog_posts
-for all
-to authenticated
-using (true)
-with check (true);
 
 drop policy if exists "Public can read tags" on public.blog_tags;
 create policy "Public can read tags"
@@ -152,24 +129,8 @@ to anon, authenticated
 using (true);
 
 drop policy if exists "Authenticated can manage tags" on public.blog_tags;
-create policy "Authenticated can manage tags"
-on public.blog_tags
-for all
-to authenticated
-using (true)
-with check (true);
 
 drop policy if exists "Public can read post tags" on public.blog_post_tags;
-create policy "Public can read post tags"
-on public.blog_post_tags
-for select
-to anon, authenticated
-using (true);
+
 
 drop policy if exists "Authenticated can manage post tags" on public.blog_post_tags;
-create policy "Authenticated can manage post tags"
-on public.blog_post_tags
-for all
-to authenticated
-using (true)
-with check (true);

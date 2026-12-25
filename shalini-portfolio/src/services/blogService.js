@@ -36,47 +36,25 @@ export async function likeBlogPost(postId) {
 
   const storageKey = LIKE_KEY_PREFIX + postId;
   const saved = localStorage.getItem(storageKey);
-  // Only old likes used device traits. New votes use a random per-post ID.
-  const fingerprint =
-    saved === "1" ? legacyFingerprint() : saved || crypto.randomUUID();
-
-  // Check if already liked via localStorage
-  if (saved) {
-    // Unlike: remove
-    const { error: deleteError, count } = await supabase
-      .from("blog_likes")
-      .delete({ count: "exact" })
-      .eq("post_id", postId)
-      .eq("fingerprint", fingerprint);
-
-    if (deleteError) throw deleteError;
-    if (!count) {
-      localStorage.removeItem(storageKey);
-      return { liked: false, unchanged: true };
-    }
-    localStorage.removeItem(storageKey);
-    return { liked: false };
-  }
-
-  // Like
-  const { error } = await supabase
-    .from("blog_likes")
-    .insert({ post_id: postId, fingerprint });
-
-  if (error) {
-    console.error("Error liking post:", error);
-    return { liked: false };
-  }
-
-  localStorage.setItem(storageKey, fingerprint);
-  return { liked: true };
+  if (saved && !saved.startsWith("v2:")) return { liked: true, legacy: true };
+  const token = saved ? saved.slice(3) : crypto.randomUUID();
+  const { data: changed, error } = await supabase.rpc("portfolio_like", {
+    p_post: postId,
+    p_token: token,
+    p_liked: !saved,
+  });
+  if (error) throw error;
+  if (saved) localStorage.removeItem(storageKey);
+  else localStorage.setItem(storageKey, "v2:" + token);
+  return { liked: !saved, unchanged: !changed };
 }
 
-/**
- * Check if user has liked a post
- */
-export function isPostLiked(postId) {
-  return !!localStorage.getItem(LIKE_KEY_PREFIX + postId);
+export function likeState(postId) {
+  const token = localStorage.getItem(LIKE_KEY_PREFIX + postId);
+  return {
+    liked: Boolean(token),
+    legacy: Boolean(token && !token.startsWith("v2:")),
+  };
 }
 
 /**
@@ -100,29 +78,6 @@ export async function addComment(postId, commenterName, commentText) {
     return null;
   }
   return data;
-}
-
-/**
- * Simple fingerprint based on browser info
- */
-function legacyFingerprint() {
-  const nav = window.navigator;
-  const raw = [
-    nav.userAgent,
-    nav.language,
-    screen.width,
-    screen.height,
-    new Date().getTimezoneOffset(),
-  ].join("|");
-
-  // Simple hash
-  let hash = 0;
-  for (let i = 0; i < raw.length; i++) {
-    const char = raw.charCodeAt(i);
-    hash = (hash << 5) - hash + char;
-    hash = hash & hash;
-  }
-  return "fp_" + Math.abs(hash).toString(36);
 }
 
 /**

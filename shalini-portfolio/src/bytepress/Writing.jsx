@@ -34,7 +34,7 @@ function Submit({ type, onDone }) {
       return report("Please enter a complete email address.");
     if (
       !newsletter &&
-      (data.name.length < 2 || data.message.length < (message ? 10 : 1))
+      (data.name.length < 2 || data.message.length < (message ? 10 : 2))
     )
       return report("Enter your name and a message.");
     pending(true);
@@ -98,7 +98,7 @@ function Submit({ type, onDone }) {
             name="name"
             required
             minLength="2"
-            maxLength="120"
+            maxLength={message ? 120 : 100}
           />
         </label>
       )}
@@ -121,8 +121,8 @@ function Submit({ type, onDone }) {
           <textarea
             name="message"
             rows={message ? 5 : 3}
-            minLength={message ? 10 : 1}
-            maxLength="5000"
+            minLength={message ? 10 : 2}
+            maxLength={message ? 5000 : 2000}
             required
           />
         </label>
@@ -257,6 +257,7 @@ export function Post({ index, html }) {
     [comments, set] = useState([]),
     [likes, count] = useState(0),
     [liked, like] = useState(false),
+    [legacy, setLegacy] = useState(false),
     [status, report] = useState(""),
     [busy, pending] = useState(false);
   useEffect(() => {
@@ -274,7 +275,9 @@ export function Post({ index, html }) {
           ...data.comments,
         ]);
         count(data.likeCount);
-        like(api.isPostLiked(p.id));
+        const state = api.likeState(p.id);
+        like(state.liked);
+        setLegacy(state.legacy);
       })
       .catch(() => {
         if (!ignore) report("Discussion unavailable.");
@@ -363,11 +366,11 @@ export function Post({ index, html }) {
         )}
         <div className="actions">
           <button
-            disabled={busy || loading}
+            disabled={busy || loading || legacy}
             onClick={toggle}
             aria-pressed={liked}
           >
-            {liked ? "Unlike" : "Like"} · {likes}
+            {legacy ? "Previously liked" : liked ? "Unlike" : "Like"} · {likes}
           </button>
           <button
             onClick={async () => {
