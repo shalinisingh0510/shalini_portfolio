@@ -1,130 +1,114 @@
-import { Suspense, lazy, useEffect, useState } from "react"
-import Navbar from "./components/layout/Navbar"
-import Footer from "./components/layout/Footer"
-import AuroraBackground from "./components/common/AuroraBackground"
-import SeoHead from "./components/seo/SeoHead"
-import useTheme from "./hooks/useTheme"
-
-import Hero from "./sections/Hero"
-const About = lazy(() => import("./sections/About"))
-const Skills = lazy(() => import("./sections/Skills"))
-const Projects = lazy(() => import("./sections/Projects"))
-const Blog = lazy(() => import("./sections/Blog"))
-const Contact = lazy(() => import("./sections/Contact"))
-const Resume = lazy(() => import("./sections/Resume"))
-const BlogPost = lazy(() => import("./pages/BlogPost"))
-
-const sectionByPath = {
-  "/about": "about",
-  "/skills": "skills",
-  "/projects": "projects",
-  "/blog": "blog",
-  "/resume": "resume",
-  "/contact": "contact",
-}
-
-const normalizePath = (path) => {
-  if (!path) return "/"
-  const clean = path.trim()
-  if (!clean || clean === "/") return "/"
-  return clean.endsWith("/") ? clean.slice(0, -1) : clean
-}
-
-function App() {
-  const [currentPath, setCurrentPath] = useState(normalizePath(window.location.pathname))
-  useTheme() // Initialize theme on mount
-
+import { Finder } from "./bytepress/Explorer";
+import { useState, useRef, useEffect } from "react";
+import {
+  Home,
+  About,
+  Projects,
+  Detail,
+  Skills,
+  Dsa,
+  Experience,
+  Resume,
+  Missing,
+} from "./bytepress/Pages";
+import { Contact, Blog, Post } from "./bytepress/Writing";
+import { lookup, github, linked } from "./bytepress/content";
+const screens = {
+  home: Home,
+  about: About,
+  projects: Projects,
+  detail: Detail,
+  skills: Skills,
+  experience: Experience,
+  dsa: Dsa,
+  resume: Resume,
+  blog: Blog,
+  post: Post,
+  contact: Contact,
+  missing: Missing,
+};
+const links = {
+  projects: "Work",
+  about: "About",
+  skills: "Skills",
+  experience: "Experience",
+  dsa: "DSA",
+  blog: "Writing",
+  resume: "Résumé",
+};
+export default function App({ path, html }) {
+  const [open, set] = useState(false);
+  const menu = useRef(null);
   useEffect(() => {
-    const handleLocationChange = () => {
-      setCurrentPath(normalizePath(window.location.pathname))
-    }
-
-    window.addEventListener("popstate", handleLocationChange)
-    return () => window.removeEventListener("popstate", handleLocationChange)
-  }, [])
-
-  useEffect(() => {
-    const sectionId = sectionByPath[currentPath]
-    if (!sectionId) return
-
-    let tries = 0
-    const maxTries = 45
-
-    const scrollToTarget = () => {
-      const target = document.getElementById(sectionId)
-      if (target) {
-        target.scrollIntoView({ block: "start", behavior: "auto" })
-        return
+    if (!open) return;
+    const dismiss = (e) => {
+      if (e.key === "Escape") {
+        set(false);
+        menu.current.focus();
       }
-      tries += 1
-      if (tries < maxTries) requestAnimationFrame(scrollToTarget)
-    }
-
-    scrollToTarget()
-  }, [currentPath])
-
-  useEffect(() => {
-    const hashId = window.location.hash?.replace("#", "")
-    if (!hashId) return
-    const target = document.getElementById(hashId)
-    if (target) target.scrollIntoView({ block: "start", behavior: "auto" })
-  }, [])
-
-  // Check if we're on a blog post page
-  const blogSlugMatch = currentPath.match(/^\/blog\/(.+)$/)
-  const isBlogPost = !!blogSlugMatch
-
-  if (isBlogPost) {
-    return (
-      <div className="relative min-h-screen w-full">
-        <SeoHead currentPath={currentPath} />
-        <AuroraBackground />
-        <Navbar />
-        <main id="main-content" aria-label="Blog post" className="relative z-10 max-w-6xl mx-auto px-6 pt-24 pb-24 page-3d">
-          <Suspense fallback={
-            <div className="flex items-center justify-center py-32">
-              <div className="h-8 w-8 rounded-full border-2 border-accent/30 border-t-accent animate-spin" />
-            </div>
-          }>
-            <BlogPost slug={blogSlugMatch[1]} />
-          </Suspense>
-        </main>
-        <Footer />
-      </div>
-    )
-  }
-
+    };
+    const outside = (e) => {
+      if (!e.target.closest("header")) set(false);
+    };
+    document.addEventListener("keydown", dismiss);
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    return () => {
+      document.removeEventListener("keydown", dismiss);
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+    };
+  }, [open]);
+  const [kind, , , index] = lookup(path),
+    Page = screens[kind];
   return (
-    <div className="relative min-h-screen w-full">
-      <SeoHead currentPath={currentPath} />
-
-      {/* Global animated background */}
-      <AuroraBackground />
-
-      {/* Navigation */}
-      <Navbar />
-
-      {/* Main content */}
-      <main id="main-content" aria-label="Portfolio content" className="relative z-10 max-w-6xl mx-auto px-6 pt-24 pb-24 page-3d">
-        <Hero />
-        <Suspense fallback={null}>
-          <About />
-          <Resume />
-          <Skills />
-          <Projects />
-          <Blog />
-        </Suspense>
-
-        {/* Subtle divider */}
-        <div className="h-px w-full bg-border/70 my-24" />
-
-        <Suspense fallback={null}>
-          <Contact />
-        </Suspense>
+    <div className={"page " + kind}>
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
+      <header id="top">
+        <a className="brand" href="/">
+          <b>SK</b>Shalini.dev
+        </a>
+        <button
+          className="menu"
+          ref={menu}
+          aria-controls="nav"
+          aria-expanded={open}
+          onClick={() => set(!open)}
+        >
+          {open ? "Close ×" : "Menu +"}
+        </button>
+        <nav id="nav" className={open ? "open" : ""}>
+          {Object.entries(links).map(([key, name]) => (
+            <a
+              key={key}
+              aria-current={path.split("/")[1] === key ? "page" : undefined}
+              href={"/" + key}
+            >
+              {name}
+            </a>
+          ))}
+        </nav>
+        <Finder closeMenu={() => set(false)} />{" "}
+        <a
+          href="/contact"
+          aria-current={path === "/contact" ? "page" : undefined}
+          className="contactLink"
+        >
+          Get in touch ↗
+        </a>
+      </header>
+      <main id="main">
+        <Page index={index} html={html} />
       </main>
-      <Footer />
+      <footer>
+        <a href="/">Shalini Kumari</a>
+        <a href="#top">Back to top ↑</a>
+        <a href={github}>GitHub ↗</a>
+        <a href={linked}>LinkedIn ↗</a>
+        <a href="/contact">Contact ↗</a>
+      </footer>
     </div>
-  )
+  );
 }
-
-export default App

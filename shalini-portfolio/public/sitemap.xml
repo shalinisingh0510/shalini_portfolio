@@ -1,117 +1,53 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://www.shalinikumari.in/</loc>
-    <lastmod>2026-03-31</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://www.shalinikumari.in/about</loc>
-    <lastmod>2026-03-31</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://www.shalinikumari.in/skills</loc>
-    <lastmod>2026-03-31</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://www.shalinikumari.in/projects</loc>
-    <lastmod>2026-03-31</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://www.shalinikumari.in/resume</loc>
-    <lastmod>2026-03-31</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://www.shalinikumari.in/contact</loc>
-    <lastmod>2026-03-31</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://www.shalinikumari.in/blog</loc>
-    <lastmod>2026-03-31</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://www.shalinikumari.in/blog/mastering-binary-search</loc>
-    <lastmod>2026-03-31</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://www.shalinikumari.in/blog/graph-traversal-bfs-dfs</loc>
-    <lastmod>2026-03-31</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://www.shalinikumari.in/blog/dynamic-programming-beginners</loc>
-    <lastmod>2026-03-31</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://www.shalinikumari.in/blog/recursion-backtracking-patterns</loc>
-    <lastmod>2026-03-31</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://www.shalinikumari.in/blog/system-design-fundamentals</loc>
-    <lastmod>2026-03-31</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://www.shalinikumari.in/blog/designing-url-shortener</loc>
-    <lastmod>2026-03-31</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://www.shalinikumari.in/blog/react-hooks-deep-dive</loc>
-    <lastmod>2026-03-31</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://www.shalinikumari.in/blog/building-rest-api-nodejs</loc>
-    <lastmod>2026-03-31</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://www.shalinikumari.in/blog/mongodb-aggregation-pipeline</loc>
-    <lastmod>2026-03-31</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://www.shalinikumari.in/blog/aws-ec2-s3-getting-started</loc>
-    <lastmod>2026-03-31</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://www.shalinikumari.in/blog/docker-containerization-basics</loc>
-    <lastmod>2026-03-31</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://www.shalinikumari.in/blog/css-grid-flexbox-mastery</loc>
-    <lastmod>2026-03-31</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
+<url><loc>https://www.shalinikumari.in/</loc></url>
+<url><loc>https://www.shalinikumari.in/about</loc></url>
+<url><loc>https://www.shalinikumari.in/skills</loc></url>
+<url><loc>https://www.shalinikumari.in/experience</loc></url>
+<url><loc>https://www.shalinikumari.in/dsa</loc></url>
+<url><loc>https://www.shalinikumari.in/projects</loc></url>
+<url><loc>https://www.shalinikumari.in/resume</loc></url>
+<url><loc>https://www.shalinikumari.in/contact</loc></url>
+<url><loc>https://www.shalinikumari.in/blog</loc></url>
+<url><loc>https://www.shalinikumari.in/projects/sakhi-ai</loc></url>
+<url><loc>https://www.shalinikumari.in/projects/coding-profile-tracker</loc></url>
+<url><loc>https://www.shalinikumari.in/projects/your-advisor</loc></url>
+<url><loc>https://www.shalinikumari.in/projects/open-source-dashboard</loc></url>
+<url><loc>https://www.shalinikumari.in/projects/email-suggestions</loc></url>
+<url><loc>https://www.shalinikumari.in/projects/resume-ai</loc></url>
+<url><loc>https://www.shalinikumari.in/projects/glamnow</loc></url>
+<url><loc>https://www.shalinikumari.in/projects/dsa-practice-tracker</loc></url>
+<url><loc>https://www.shalinikumari.in/projects/portfolio</loc></url>
+<url><loc>https://www.shalinikumari.in/blog/anatomy-distributed-queue-kafka-vs-rabbitmq</loc></url>
+<url><loc>https://www.shalinikumari.in/blog/designing-global-rate-limiter</loc></url>
+<url><loc>https://www.shalinikumari.in/blog/microservices-vs-monolith-data-driven</loc></url>
+<url><loc>https://www.shalinikumari.in/blog/database-sharding-strategies-hotspots</loc></url>
+<url><loc>https://www.shalinikumari.in/blog/building-cdn-from-scratch-system-design</loc></url>
+<url><loc>https://www.shalinikumari.in/blog/fast-and-slow-pointer-pattern-dsa</loc></url>
+<url><loc>https://www.shalinikumari.in/blog/dynamic-programming-tabulation-vs-memoization</loc></url>
+<url><loc>https://www.shalinikumari.in/blog/segment-trees-fenwick-trees-range-queries</loc></url>
+<url><loc>https://www.shalinikumari.in/blog/dijkstra-algorithm-real-world-navigation</loc></url>
+<url><loc>https://www.shalinikumari.in/blog/trie-data-structure-autocomplete-engine</loc></url>
+<url><loc>https://www.shalinikumari.in/blog/webassembly-wasm-2026-high-performance</loc></url>
+<url><loc>https://www.shalinikumari.in/blog/death-of-third-party-cookies-future-auth</loc></url>
+<url><loc>https://www.shalinikumari.in/blog/css-houdini-api-ui-rendering</loc></url>
+<url><loc>https://www.shalinikumari.in/blog/lighthouse-vs-real-user-monitoring-rum</loc></url>
+<url><loc>https://www.shalinikumari.in/blog/micro-frontends-enterprise-ui-architecture</loc></url>
+<url><loc>https://www.shalinikumari.in/blog/nosql-schema-design-mongodb-sub-millisecond-reads</loc></url>
+<url><loc>https://www.shalinikumari.in/blog/express-js-vs-fastify-nodejs-frameworks</loc></url>
+<url><loc>https://www.shalinikumari.in/blog/react-server-components-rsc-mern-stack</loc></url>
+<url><loc>https://www.shalinikumari.in/blog/zustand-vs-redux-state-management-react</loc></url>
+<url><loc>https://www.shalinikumari.in/blog/socketio-vs-sse-realtime-mern-stack</loc></url>
+<url><loc>https://www.shalinikumari.in/blog/recursion-backtracking-patterns</loc></url>
+<url><loc>https://www.shalinikumari.in/blog/css-grid-flexbox-mastery</loc></url>
+<url><loc>https://www.shalinikumari.in/blog/docker-containerization-basics</loc></url>
+<url><loc>https://www.shalinikumari.in/blog/aws-ec2-s3-getting-started</loc></url>
+<url><loc>https://www.shalinikumari.in/blog/mongodb-aggregation-pipeline</loc></url>
+<url><loc>https://www.shalinikumari.in/blog/building-rest-api-nodejs</loc></url>
+<url><loc>https://www.shalinikumari.in/blog/react-hooks-deep-dive</loc></url>
+<url><loc>https://www.shalinikumari.in/blog/designing-url-shortener</loc></url>
+<url><loc>https://www.shalinikumari.in/blog/system-design-fundamentals</loc></url>
+<url><loc>https://www.shalinikumari.in/blog/dynamic-programming-beginners</loc></url>
+<url><loc>https://www.shalinikumari.in/blog/graph-traversal-bfs-dfs</loc></url>
+<url><loc>https://www.shalinikumari.in/blog/mastering-binary-search</loc></url>
 </urlset>

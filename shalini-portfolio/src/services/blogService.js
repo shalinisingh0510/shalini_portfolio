@@ -154,12 +154,13 @@ export async function likeBlogPost(postId) {
     // Check if already liked via localStorage
     if (localStorage.getItem(storageKey)) {
         // Unlike: remove
-        await supabase
+        const { error: deleteError } = await supabase
             .from("blog_likes")
             .delete()
             .eq("post_id", postId)
             .eq("fingerprint", fingerprint)
 
+        if (deleteError) throw deleteError
         localStorage.removeItem(storageKey)
         return { liked: false }
     }

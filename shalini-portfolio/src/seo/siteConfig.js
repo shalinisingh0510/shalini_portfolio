@@ -7,9 +7,6 @@ export const siteConfig = {
   keywords: [
     "Shalini Kumari",
     "Shalini Singh",
-    "Manisha",
-    "Manisha Singh",
-    "Manisha Kumari",
     "Shalini Kumari Alard",
     "Shalini DSA",
     "Shalini Kumari portfolio",
@@ -19,15 +16,13 @@ export const siteConfig = {
   ],
   author: "Shalini Kumari",
   locale: "en_US",
-  themeColor: "#0b1120",
-  image: "/og-image.png",
+  themeColor: "#f4f1e9",
+  image: "/byte/share.jpg",
   twitterHandle: "@shalinikumari",
   pages: ["/", "/about", "/skills", "/projects", "/resume", "/contact"],
   person: {
     name: "Shalini Kumari",
-    alternateName: ["Shalini Singh", "Manisha", "Manisha Singh", "Manisha Kumari", "Shalini Shreya Singh"],
     jobTitle: "Software Developer",
-    description: "Shalini Kumari (also known as Manisha Singh) is a Software Developer studying at Alard University, specializing in DSA, MERN Stack, and Cloud technologies.",
     sameAs: [
       "https://github.com/shalinisingh0510",
       "https://www.linkedin.com/in/shalini-kumari-61190830a/",

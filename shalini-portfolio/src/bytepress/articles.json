@@ -1,0 +1,386 @@
+[
+  {
+    "id": "98bb6f15-5ac0-4846-9377-94bc0eb479a6",
+    "slug": "anatomy-distributed-queue-kafka-vs-rabbitmq",
+    "title": "1. The Anatomy of a Distributed Queue: How Kafka Beats RabbitMQ at Scale",
+    "excerpt": "Discover the architectural secrets behind Apache Kafka's immense throughput and why it differs fundamentally from messaging brokers like RabbitMQ.",
+    "content": "## The Messaging Broker Dilemma\r\n\r\nIn the world of microservices, asynchronous communication is the bedrock of scalability. Two titans often dominate the conversation: **RabbitMQ** and **Apache Kafka**. While both pass messages between services, they solve fundamentally different problems.\r\n\r\n### RabbitMQ: The Smart Broker, Dumb Consumer\r\nRabbitMQ is a traditional message broker. It uses a push-based model, ensuring that messages are delivered to consumers and explicitly acknowledged before they are removed from the queue. It supports complex routing (direct, topic, fanout) using exchanges.\r\n\r\n* **Best For:** Order fulfillment, complex routing, point-to-point communication.\r\n\r\n### Kafka: The Dumb Broker, Smart Consumer\r\nKafka is actually a distributed commit log masquerading as a messaging system. Instead of pushing messages, Kafka appends them to a log. Consumers track an `offset` and pull data at their own pace. Because Kafka doesn't constantly track acknowledgments per message like RabbitMQ, it scales horizontally via partitions.\r\n\r\n* **Best For:** Event sourcing, stream processing, high-throughput telemetry data.\r\n\r\n### Conclusion\r\nIf you need guaranteed complex routing and strict processing queues, stick to RabbitMQ. If your throughput is measured in millions of events per second, Kafka's append-only log architecture is the only way to go.",
+    "published_at": "2026-04-03T13:43:40.611781+00:00",
+    "blog_categories": {
+      "name": "System Design",
+      "slug": "system-design"
+    }
+  },
+  {
+    "id": "1001241f-8c70-4247-9d86-4cd5454b7210",
+    "slug": "designing-global-rate-limiter",
+    "title": "2. Designing a Global Rate Limiter: Algorithms, Trade-offs, and Redis Magic",
+    "excerpt": "How do APIs like Twitter and Stripe protect themselves from abuse? Exploring Token Buckets, Leaky Buckets, and Sliding Windows.",
+    "content": "## Why Rate Limit?\r\nA publicly exposed API without rate limiting is a ticking time bomb. DDoS attacks, poorly written client scripts, and scraping bots can easily overwhelm your database.\r\n\r\n### The Token Bucket Algorithm\r\nImagine a bucket holding a maximum of $N$ tokens. Every second, new tokens are added. Every API request removes a token. If the bucket is empty, the request is dropped (HTTP 429 Too Many Requests). This allows for sudden bursts of traffic while enforcing average limits.\r\n\r\n### The Leaky Bucket\r\nA leaky bucket behaves like a queue. Requests pour into the bucket, and they are processed at a constant rate (the leak). This guarantees a completely steady output rate, but bursty traffic might be abruptly dropped if the queue fills up.\r\n\r\n### Sliding Window Log\r\nThis algorithm keeps a granular log of every request timestamp in a cache like **Redis**. To check if a user is over the limit, it counts all requests in the preceding 60 seconds. While very accurate, storing a timestamp per request consumes significant memory.\r\n\r\n### Implementing at Scale with Redis\r\nTo build a global rate limiter, state must be shared across all API servers. Redis provides an elegant solution using sorted sets or Lua scripts to ensure atomicity. However, if Redis goes down, your API shouldn't. Always fall back to an in-memory local strategy (or fail-open) to maintain availability during an outage.",
+    "published_at": "2026-04-03T13:27:00.611781+00:00",
+    "blog_categories": {
+      "name": "System Design",
+      "slug": "system-design"
+    }
+  },
+  {
+    "id": "e91342d8-e97d-42f5-9b3e-31a682ff82ce",
+    "slug": "microservices-vs-monolith-data-driven",
+    "title": "3. Microservices vs. Monolith: A Data-Driven Approach to Deconstructing Your Architecture",
+    "excerpt": "Microservices aren't a silver bullet. Understand the complexities of distributed data, network latency, and the infamous \"Distributed Monolith\".",
+    "content": "## The Monolithic Stigma\r\nFor years, the word \"Monolith\" has been wielded as an insult in tech interviews. But wait! Shopify, StackOverflow, and GitHub run massive, successful monolithic codebases. \r\n\r\n### When Microservices Make Sense\r\nMicroservices solve **organizational scaling**, not necessarily technical scaling. If you have 500 engineers, deploying a single monolith requires massive coordination. Microservices allow decoupled teams to iterate, deploy, and scale independently.\r\n\r\n### The Fallacy of the \"Distributed Monolith\"\r\nThe danger arises when companies split their codebase into microservices, but keep a single shared database. Now, every service is tightly coupled at the data layer, while suffering the immense overhead of network calls over HTTP. This is a Distributed Monolith, and it is the worst of both worlds.\r\n\r\n### Bounded Contexts\r\nTo properly implement microservices, you must utilize Domain-Driven Design (DDD). Define strict \"Bounded Contexts\". The Billing service should encompass all billing logic and hold its own isolated subset of data. If the User service needs billing info, it asks via an API or an event bus, never by a direct SQL query.",
+    "published_at": "2026-04-03T13:10:20.611781+00:00",
+    "blog_categories": {
+      "name": "System Design",
+      "slug": "system-design"
+    }
+  },
+  {
+    "id": "303ac389-bf5b-41fb-af61-525dc0fe6c0d",
+    "slug": "database-sharding-strategies-hotspots",
+    "title": "4. Database Sharding Strategies: Avoiding the Hotspot Trap in High Growth Startups",
+    "excerpt": "Mastering horizontal partitioning: from hash sharding to geographical routing, and the devastating impact of celebrity hotspots.",
+    "content": "## Vertical vs. Horizontal Scaling\r\nWhen your database CPU hits 100%, your first instinct is to buy a bigger server (Vertical Scaling). Eventually, you hit a hardware ceiling. Enter Sharding: partitioning a single dataset across multiple physical database instances.\r\n\r\n### Consistent Hashing\r\nThe most common technique is hashing a primary key (e.g., `user_id`) to determine the target shard. If `hash(user_id) % N` evaluates to 2, the data lives on Shard 2. But what happens when you add a new database node? Redistributing data across all nodes is painfully expensive. **Consistent Hashing** forms a virtual ring, ensuring that only a fraction of keys shift when a node joins or leaves.\r\n\r\n### The Celebrity Problem (Hotspots)\r\nImagine Twitter hashes data based on `user_id`. What happens when Taylor Swift tweets? Suddenly, millions of read/write requests flood a *single* shard, taking it down. This is the **Hotspot Trap**. \r\nTo mitigate this, highly active entities might be given dedicated routing, or rapid caching layers (Redis/Memcached) must sit aggressively in front of the database to intercept reads.",
+    "published_at": "2026-04-03T12:53:40.611781+00:00",
+    "blog_categories": {
+      "name": "System Design",
+      "slug": "system-design"
+    }
+  },
+  {
+    "id": "eea84292-f52a-4c5f-83f2-4f3d3d956d24",
+    "slug": "building-cdn-from-scratch-system-design",
+    "title": "5. CDNs Uncovered: Building a Content Delivery Network from Scratch",
+    "excerpt": "Behind the curtain of Akamai, Cloudflare, and Fastly. How BGP, Anycast routing, and edge caching deliver your data in milliseconds.",
+    "content": "## The Speed of Light\r\nNo matter how optimized your SQL queries are, physical distance imposes latency. A server in Tokyo sending data to a client in New York takes ~200ms. A Content Delivery Network (CDN) solves this by placing Point-of-Presence (PoP) edge servers physically closer to the user.\r\n\r\n### DNS and Anycast Routing\r\nHow does an arbitrary Japanese user get directed to the Tokyo edge server?\r\n1. **Geo-DNS:** The DNS provider detects the IP of the requester and resolves the domain to the IP of the nearest server.\r\n2. **Anycast:** A network routing methodology where multiple servers worldwide advertise the *exact same* IP address. The internet's BGP (Border Gateway Protocol) naturally routes the user's packet to the \"shortest\" topological path.\r\n\r\n### Cache Invalidation: The Hardest Problem in Computer Science\r\nWhen Netflix uploads a new movie poster, how do all edge servers know to update? CDNs use a push or pull mechanism. Stale data can lead to bizarre UI bugs. Modern CDNs employ advanced \"Surrogate Keys\" to tag assets, allowing developers to issue a single API call to purge thousands of variations of an asset simultaneously across the globe.",
+    "published_at": "2026-04-03T12:37:00.611781+00:00",
+    "blog_categories": {
+      "name": "System Design",
+      "slug": "system-design"
+    }
+  },
+  {
+    "id": "25a31397-d2e5-49a6-a529-4169e2f9d9bd",
+    "slug": "fast-and-slow-pointer-pattern-dsa",
+    "title": "6. Mastering the Fast & Slow Pointer Pattern: Detecting Cycles and Beyond",
+    "excerpt": "Floyd's Cycle-Finding algorithm isn't just a party trick for linked lists. Discover how the tortise and hare resolve tricky array problems.",
+    "content": "## The Tortoise and the Hare\r\nIf you have ever encountered a Linked List problem on LeetCode involving a loop, you've met the **Fast & Slow Pointer** technique.\r\n\r\nBy initializing two pointers—one moving sequentially (slow) and one skipping a step (fast)—you create a mechanism where, if a cycle exists, the fast pointer will eventually \"lap\" the slow pointer.\r\n\r\n### Beyond Linked Lists: Duplicate Number\r\nConsider the \"Find the Duplicate Number\" problem in an array of integers $1$ to $n$. You can map the array values to indices, treating the array as a quasi-linked list. Since multiple values point to the same index, a cycle is naturally formed at the duplicated number!\r\n\r\n```javascript\r\nfunction findDuplicate(nums) {\r\n    let slow = nums[0];\r\n    let fast = nums[nums[0]];\r\n    while (slow !== fast) {\r\n        slow = nums[slow];\r\n        fast = nums[nums[fast]];\r\n    }\r\n    fast = 0;\r\n    while (slow !== fast) {\r\n        slow = nums[slow];\r\n        fast = nums[fast];\r\n    }\r\n    return slow;\r\n}\r\n```\r\nThis achieves an $O(n)$ time complexity and strictly $O(1)$ space without mutating the array!",
+    "published_at": "2026-04-03T12:20:20.611781+00:00",
+    "blog_categories": {
+      "name": "DSA",
+      "slug": "dsa"
+    }
+  },
+  {
+    "id": "3c84b0be-9f92-4049-ac18-8f3cff1bce58",
+    "slug": "dynamic-programming-tabulation-vs-memoization",
+    "title": "7. Dynamic Programming Demystified: The Tabulation vs. Memoization Showdown",
+    "excerpt": "Stop fearing DP problems. We break down the absolute differences between Top-Down Memoization and Bottom-Up Tabulation.",
+    "content": "## The Essence of DP\r\nDynamic Programming simply boils down to remembering the past so you don't have to repeat it. If you can break a problem into overlapping subproblems, DP is your weapon.\r\n\r\n### Top-Down: Memoization\r\nMemoization is highly intuitive. You write the recursive solution first, and then introduce a cache. Before calculating `fib(n)`, check if it exists in the cache. If not, compute it, cache it, and return.\r\n* **Pros:** Easier to write because recursion maps directly to human logic. You only compute states you actually visit.\r\n* **Cons:** The call stack. Deep recursion can blow maximum call stack dimensions in languages like JavaScript or Python.\r\n\r\n### Bottom-Up: Tabulation\r\nTabulation flips the script. We allocate a table (usually an array) and sequentially trace an iterative path.\r\n```javascript\r\nfunction fib(n) {\r\n  let dp = new Array(n + 1).fill(0);\r\n  dp[1] = 1;\r\n  for(let i = 2; i <= n; i++) {\r\n    dp[i] = dp[i-1] + dp[i-2];\r\n  }\r\n  return dp[n];\r\n}\r\n```\r\n* **Pros:** No call stack overhead. Often allows for space optimization (e.g., dropping the array and only keeping two variables).\r\n* **Cons:** You might compute localized states that never actually contribute to the final answer.",
+    "published_at": "2026-04-03T12:03:40.611781+00:00",
+    "blog_categories": {
+      "name": "DSA",
+      "slug": "dsa"
+    }
+  },
+  {
+    "id": "259f3a92-0767-490d-9013-beb63bf1a9e7",
+    "slug": "segment-trees-fenwick-trees-range-queries",
+    "title": "8. Segment Trees and Fenwick Trees: Navigating Range Queries in Logarithmic Time",
+    "excerpt": "When arrays mutate constantly, standard prefix sums fail. Enter the magical world of logarithmic range data structures.",
+    "content": "## The Problem with Arrays\r\nImagine an array where you need to query the sum from index $i$ to $j$. A simple \"Prefix Sum\" array parses queries in $O(1)$. But what if the original array experiences frequent point updates? Updating the prefix sum array takes $O(n)$, making it hopelessly slow for dynamic scenarios.\r\n\r\n### Segment Trees\r\nA Segment Tree is a binary tree where leaf nodes represent individual array elements, and parent nodes represent combinations (like sums or minimums) of their children.\r\n* **Queries and Updates:** Both run in strictly $O(\\log n)$ time.\r\n* **Flexibility:** Phenomenal! A segment tree can handle sums, XORs, max/min, or even complex customized rules.\r\n* **Space:** Requires $O(4n)$ storage.\r\n\r\n### Fenwick Trees (Binary Indexed Trees)\r\nA Fenwick tree does the job of a Segment tree but with mind-bending bitwise logic. By leveraging the two's complement `index & -index`, Fenwick trees magically compute range sums.\r\n* **Queries and Updates:** $O(\\log n)$ time.\r\n* **Flexibility:** Somewhat rigid. Usually designed specifically for invertible operations like Addition or Multiplication.\r\n* **Space:** $O(n)$ footprint, typically just an array identical in size to the original data. Extremely performant due to cache locality!",
+    "published_at": "2026-04-03T11:47:00.611781+00:00",
+    "blog_categories": {
+      "name": "DSA",
+      "slug": "dsa"
+    }
+  },
+  {
+    "id": "8cac3bd2-74b0-4f4e-a38b-dc7ccf1b5754",
+    "slug": "dijkstra-algorithm-real-world-navigation",
+    "title": "9. Graph Traversals in the Real World: Dijkstra's Algorithm in Navigation Systems",
+    "excerpt": "How does Google Maps calculate the fastest route? A look into Dijkstra's Algorithm, Priority Queues, and A* Search.",
+    "content": "## The Shortest Path Problem\r\nGraphs represent the real world beautifully. Cities are nodes, and highways are edges. But not all highways are equal—we must weigh them by travel time. This mandates the utilization of Edge Weights.\r\n\r\n### Enter Dijkstra\r\nInvented by Edsger W. Dijkstra, the algorithm utilizes a Priority Queue to progressively unfold the shortest paths from a starting node. \r\n1. Initialize all distances as $\\infty$. Start node = 0.\r\n2. Extract the minimum distance node from the Priority Queue.\r\n3. \"Relax\" its neighbors. If passing through this node provides a shorter route to a neighbor, update the neighbor and push it back into the queue.\r\n\r\n### Why Dijkstra Isn't Enough\r\nDijkstra guarantees the shortest path, but it searches spherically in all directions. If you want to drive from Paris to Berlin, Dijkstra will waste computing resources exploring paths deep into Spain because it possesses no concept of \"geographical direction.\"\r\n\r\n### The Magic of A* (A-Star)\r\nA* builds atop Dijkstra by adding a **Heuristic**. Instead of picking the node closest to the *start*, it picks the node minimizing $f(n) = g(n) + h(n)$, where $h(n)$ is the estimated distance to the *destination*. This funnels the search actively toward the goal, revolutionizing pathfinding in real-world API routing engines!",
+    "published_at": "2026-04-03T11:30:20.611781+00:00",
+    "blog_categories": {
+      "name": "DSA",
+      "slug": "dsa"
+    }
+  },
+  {
+    "id": "3a36f4b7-708f-45cf-b83b-2cf4d73d3c7d",
+    "slug": "trie-data-structure-autocomplete-engine",
+    "title": "10. The Magic of Tries: Building a Blazing-Fast Autocomplete Engine",
+    "excerpt": "Prefix Trees (Tries) are the unsung heroes of search engines, spell checkers, and DNA sequence matching. Here is how they work.",
+    "content": "## Beyond Hash Maps\r\nIf you type \"app\", a search bar suggests \"apple\", \"application\", and \"appetite\". How is this data indexed? A Hash Map provides $O(1)$ lookups for an *exact* match, but utterly fails at prefix matching without doing a catastrophic $O(n)$ linear scan of all strings.\r\n\r\n### The Prefix Tree\r\nA Trie is an elegant $n$-ary tree. The root is an empty node. Each edge represents a character string.\r\nTo insert \"apple\":\r\n`Root -> 'a' -> 'p' -> 'p' -> 'l' -> 'e' (Marked as end of word)`\r\n\r\nIf you later insert \"ape\":\r\n`Root -> 'a' -> 'p' -> 'e' (Branches off the existing 'p')`\r\n\r\n### Autocomplete in Logarithmic Time\r\nTo fetch suggestions for \"app\", you simply traverse down the root exactly three steps. Finding the prefix happens in $O(L)$ time where $L$ is the length of the string typed. From the terminal node 'p', you perform a Depth First Search (DFS) to gather all valid descendant words. \r\n\r\nThis mechanism powers dictionary databases, IP routing rules, and your favorite IDE syntax assistants!",
+    "published_at": "2026-04-03T11:13:40.611781+00:00",
+    "blog_categories": {
+      "name": "DSA",
+      "slug": "dsa"
+    }
+  },
+  {
+    "id": "5acb8645-4315-480f-9f23-66df64fa063d",
+    "slug": "webassembly-wasm-2026-high-performance",
+    "title": "11. WebAssembly (Wasm) in 2026: Escaping the JavaScript Sandbox",
+    "excerpt": "JavaScript is amazing, but WebAssembly executes binary instructions directly on the machine. Unlocking video editing and 3D rendering in the browser.",
+    "content": "## The Limits of JavaScript\r\nModern V8 JavaScript engines are unfathomably fast, employing Just-In-Time (JIT) compilation to transform script into machine code. Yet, JavaScript remains dynamic and garbage-collected. This inherently produces unpredictable performance spikes, prohibiting intense tasks like real-time video encoding or gaming.\r\n\r\n### What is WebAssembly?\r\nWebAssembly (Wasm) provides a way to run code written in multiple languages (C++, Rust, Go) on the web at near-native speed. Wasm is compiled directly into bytecode. It arrives at the browser highly optimized, skipping massive parsing and interpretation phases.\r\n\r\n### A Symbiotic Relationship\r\nWasm is not here to kill JavaScript. In fact, Wasm still cannot independently manipulate the DOM! It relies on JS to handle user interfaces and events. Heavy lifting (say, applying a complex Photoshop blur filter to an image matrix) is packaged as a Wasm module and invoked via standard JavaScript APIs. As we step deeper into 2026, tools like Rust are becoming de facto standard for writing these high-intensity web modules!",
+    "published_at": "2026-04-03T10:57:00.611781+00:00",
+    "blog_categories": {
+      "name": "Web Development",
+      "slug": "web-dev"
+    }
+  },
+  {
+    "id": "0192f45f-06b0-4a05-ace1-13cabfd3d41f",
+    "slug": "death-of-third-party-cookies-future-auth",
+    "title": "12. The Death of Third-Party Cookies: Navigating Web Authentication",
+    "excerpt": "Privacy-first browsers have eradicated third-party cookies. How do developers maintain cross-site SSO tracking in the modern web?",
+    "content": "## The Privacy Paradigm Shift\r\nFor decades, ad networks and complex Single Sign-On (SSO) systems relied quietly on Third-Party Cookies. If website A embeds an iframe from website B, website B could read its cookies. But Safari's ITP and Chrome's Privacy Sandbox have aggressively clamped down on this dynamic.\r\n\r\n### The Token Era\r\nAuthentication flows have overwhelmingly pivoted to **OAuth 2.0** and **OIDC**. Instead of relying completely on ambient cookie transmission, clients orchestrate exchanges of strict, short-lived JWT (JSON Web Tokens). The usage of HttpOnly, SameSite=Lax (or Strict) First-Party cookies paired with CSRF tokens is now mandatory for secure implementation.\r\n\r\n### The Storage Partitioning Dilemma\r\nBrowsers now enforce Storage Partitioning. This means `localStorage.getItem('token')` executed by an iframe hosted on `example.com` will return an entirely different subset of data depending on what parent window is currently wrapping the iframe! Developers must increasingly utilize the **Storage Access API** to explicitly prompt users to authorize read access across sites.",
+    "published_at": "2026-04-03T10:40:20.611781+00:00",
+    "blog_categories": {
+      "name": "Web Development",
+      "slug": "web-dev"
+    }
+  },
+  {
+    "id": "37efaa9e-bd18-407b-8195-3c96e2ebbebc",
+    "slug": "css-houdini-api-ui-rendering",
+    "title": "13. CSS Houdini: The Secret API Revolutionizing UI Rendering",
+    "excerpt": "Break open the black box of the browser's CSS rendering engine. Paint APIs and Custom Properties unlock untamed creativity.",
+    "content": "## The CSS Black Box\r\nHistorically, if a browser didn't support a specific CSS property natively, you had to write heavy JavaScript polyfills. JS manipulates the DOM, causing reflows and repaints that severely tank 60FPS animations.\r\n\r\n### Enter Houdini\r\nHoudini isn't a single feature; it’s a suite of low-level APIs granting developers direct access to the browser's rendering engine (CSSOM).\r\nThe crown jewel of Houdini is the **Paint API**. It allows developers to write modular JS functions (\"Worklets\") that execute seamlessly during the browser's native paint phase.\r\n\r\n### Writing a Paint Worklet\r\nInstead of relying on `border-radius` or messy SVG overlays, you can script a custom 'squircle' border using the 2D Canvas API inside a Worklet. When you attach it via `background: paint(squircle);`, the Worklet renders strictly off the main thread. It updates flawlessly in real-time if an element reshapes, without ever blocking scroll or causing thread jank. CSS in 2026 is virtually limitless!",
+    "published_at": "2026-04-03T10:23:40.611781+00:00",
+    "blog_categories": {
+      "name": "Web Development",
+      "slug": "web-dev"
+    }
+  },
+  {
+    "id": "b687cd20-677d-426f-93e3-bd356f088fd0",
+    "slug": "lighthouse-vs-real-user-monitoring-rum",
+    "title": "14. From Lighthouse to Real User Monitoring (RUM): Re-thinking Metrics",
+    "excerpt": "A flawless Lighthouse score often lies. Discover why synthentic testing falls short and how RUM exposes your true web performance.",
+    "content": "## The Illusion of 100/100\r\nDevelopers obsess over Lighthouse scores, battling for \"100\" performance ratings in an incognito window. But Lighthouse acts as a synthetic lab run. It utilizes throttling profiles over a consistent high-end CPU and mocked network. It does not represent actual users.\r\n\r\n### The Vital Role of RUM\r\nReal User Monitoring asynchronously captures Core Web Vitals directly from the devices of thousands of diverse visitors interacting with your platform live in production. \r\n\r\n### INP: The New King\r\nInteraction to Next Paint (INP) recently dethroned FID. INP registers the latency of *all* click, tap, and keyboard interactions during a page's entire lifespan. If you score massive points simulating your initial First Contentful Paint (FCP) on Lighthouse, RUM will aggressively penalize you if subsequent JavaScript threads lock up users trying to navigate the app on a 5-year-old budget mobile device in rural areas. ",
+    "published_at": "2026-04-03T10:07:00.611781+00:00",
+    "blog_categories": {
+      "name": "Web Development",
+      "slug": "web-dev"
+    }
+  },
+  {
+    "id": "221a9d25-dea5-4dbb-9200-d03e6e4cc0a0",
+    "slug": "micro-frontends-enterprise-ui-architecture",
+    "title": "15. Micro-Frontends: Solving the Monorepo Scaling Crisis for Enterprise UIs",
+    "excerpt": "Applying backend microservice logic to massive frontend React apps. Module federation is saving enterprise deployments.",
+    "content": "## The Giant Monorepo \r\nBackend engineers partitioned the monolith years ago. Yet, heavy Enterprise UX teams continually shove their applications into monolithic React single-page wrappers. Compiling this app eventually takes 15 minutes, blocking pipelines and slowing feature deployment drastically.\r\n\r\n### Module Federation to the Rescue\r\nWebpack 5 introduced **Module Federation**, redefining architecture. Multiple independent builds can dynamically load code from each other at runtime.\r\nTeam A can build the \"Header Widget\", deploy it to their S3 bucket, and Team B's core application seamlessly ingests that live bundle seamlessly during page load—without Team B ever running an `npm build` on the header code!\r\n\r\n### Independent Deployments\r\nMicro-frontends allow siloed UI deployments. If the Checkout feature requires an urgent bug-fix, the domain team drops a localized patch. The core wrapper absorbs the URL change immediately. While risks involving CSS scoping collisions increase, technologies like Web Components act as perfect encapsulating armor.",
+    "published_at": "2026-04-03T09:50:20.611781+00:00",
+    "blog_categories": {
+      "name": "Web Development",
+      "slug": "web-dev"
+    }
+  },
+  {
+    "id": "5cc628ff-bfb1-4c0f-a98f-0c00eb95b170",
+    "slug": "nosql-schema-design-mongodb-sub-millisecond-reads",
+    "title": "16. NoSQL Schema Design in MongoDB: How to Structure Data for Sub-Millisecond Reads",
+    "excerpt": "Designing schemas in MongoDB isn't about avoiding relationships. It's about modeling data exclusively around application read operations.",
+    "content": "## Erase What You Know About SQL\r\nIf you migrate a normalized SQL dataset (Users, Posts, Comments tables) directly to MongoDB and write dozens of `$lookup` aggregation pipelines, you are fundamentally misusing NoSQL.\r\n\r\n### The Rule of Embed vs. Reference\r\nMongoDB favors **Data Duplication**. \r\nIf comments strongly map to a parent Post, and the bounded array does not extend beyond a few hundred elements, *embed* the comments array directly into your Post document. \r\n\r\n```json\r\n{\r\n  \"_id\": \"post123\",\r\n  \"title\": \"Hello World\",\r\n  \"comments\": [\r\n    { \"user\": \"alice\", \"body\": \"Great article!\" },\r\n    { \"user\": \"bob\", \"body\": \"Thank you.\" }\r\n  ]\r\n}\r\n```\r\nThis achieves our goal: querying a blog post provides everything required to render the web page in a singular disk sweep. No joins necessary. \r\n\r\n### Dealing with Growth\r\nIf array bounds are capable of breaching the mythical 16MB document size limit (e.g., Millions of product reviews), you *must* transition to external references mimicking relational IDs. A blended approach—embedding the top 5 most recent reviews for instant UX loading, and lazy fetching the rest via relational reference—is the absolute gold standard!",
+    "published_at": "2026-04-03T09:33:40.611781+00:00",
+    "blog_categories": {
+      "name": "MERN Stack",
+      "slug": "mern-stack"
+    }
+  },
+  {
+    "id": "c768a10b-35d3-4b82-8a28-c187d34ac9dc",
+    "slug": "express-js-vs-fastify-nodejs-frameworks",
+    "title": "17. Express.js vs. Fastify: Is it Time to Migrate Your Node.js Backend?",
+    "excerpt": "Express.js refuses to change, while Fastify promises ludicrous speeds. Analyzing the benchmark wars of modern Node web servers.",
+    "content": "## The Age of Express\r\nExpress.js is the quintessential bedrock of Node backend development. With an infinitely huge middleware ecosystem, it’s safe, documented, and resilient. But as Node matured, the codebase of Express slowed in iteration, largely freezing its core architecture.\r\n\r\n### Enter Fastify\r\nFastify built itself on core principles of minimizing object allocation overhead, resulting in routing metrics sometimes registering upwards of 2-3x the throughput of Express.\r\n\r\n### Schema-Based Validation\r\nFastify heavily adopts JSON Schema. By precompiling validation schemas, the framework can actively enforce typed route parsing and serialization right out of the box, mitigating runtime bloat while skyrocketing JSON encoding speeds.\r\n\r\n### Should I migrate my MERN stack?\r\nFor general CRUD APIs strapped sequentially to MongoDB queries, raw framework routing speed is dwarfed by Database I/O latency! Express is perfectly acceptable. However, for real-time intensive computation engines acting as API gateways, Fastify offers tangible hardware-cost savings and scalability.",
+    "published_at": "2026-04-03T09:17:00.611781+00:00",
+    "blog_categories": {
+      "name": "MERN Stack",
+      "slug": "mern-stack"
+    }
+  },
+  {
+    "id": "e6a79690-5d3d-4a9d-b7bf-38f684ad0fd9",
+    "slug": "react-server-components-rsc-mern-stack",
+    "title": "18. React Server Components (RSC) Unleashed: Blurring the Line Between Client and Server",
+    "excerpt": "The Next.js App Router brought Server Components to the mainstream. Why the modern MERN stack is fundamentally shifting.",
+    "content": "## The Client-Side Fetches Too Much\r\nStandard \"MERN\" patterns dictate the React App initializes blank in the browser, loads highly reactive JS, and then executes `useEffect` Axios calls to the Express server to actually fetch data. This cascade yields atrocious waterfall visual loaders.\r\n\r\n### Server Components\r\nReact Server Components (RSC) process natively inside the Node environment. Why render UI framework bindings on a user's phone, downloading MBs of vendor bundles, when a robust Server can construct the JSX instantaneously?\r\n\r\nRSCs never ship to the client. Their dependencies (like heavy markdown processors or database-binding ORMs) are safely kept out of the browser completely!\r\n\r\n### Hybrid Web Ecosystems\r\nWith frameworks such as Next.js, elements interact seamlessly. The `Header` and `Sidebar` render fully as Server Components grabbing backend database info in zero latency, while an isolated `LikeButton` drops into the layout as a \"Client Component\" equipped explicitly with an `onClick` listener to trigger React state. The MERN stack is evolving into a deeply fused, hyper-fast meta architecture.",
+    "published_at": "2026-04-03T09:00:20.611781+00:00",
+    "blog_categories": {
+      "name": "MERN Stack",
+      "slug": "mern-stack"
+    }
+  },
+  {
+    "id": "4dd03e35-5391-41a7-8c7d-c31371abef74",
+    "slug": "zustand-vs-redux-state-management-react",
+    "title": "19. State Management in 2026: Why Redux is Dead and Zustand is the Future",
+    "excerpt": "Boilerplate exhaustion destroyed giant state managers. Uncovering why minimalist atoms and hooks are reigning supreme in React.",
+    "content": "## The Redux Era The Fall\r\nRedux changed the world, introducing centralized immutable stores. But to merely increment a counter, developers were forcefully bound to creating distinct Action types, Dispatchers, Thunks, Reducers, and wrapping component Connectors. It was simply too bloated for agile products.\r\n\r\n### React Query Killed Server State\r\nRedux was largely repurposed to securely hold Server-fetched data. The explosion of **React Query (TanStack Query)** proved that an API fetch shouldn't live in rigid global state! React Query inherently tackles automated refetching, pagination, caching, and stale invalidations. Suddenly, 80% of our Redux footprint vanished.\r\n\r\n### Introducing Zustand\r\nWe still require *actual* client state (e.g., UI boolean toggles, dark mode, shopping cart items).\r\nZustand stands as the modern solution. It's shockingly tiny, bypasses `Context API` re-rendering hell, requires almost zero boilerplate, and acts via clean customized React Hooks.\r\n\r\n```javascript\r\nimport create from 'zustand'\r\n\r\nconst useBearStore = create((set) => ({\r\n  bears: 0,\r\n  increasePopulation: () => set((state) => ({ bears: state.bears + 1 })),\r\n}))\r\n```\r\nIt’s beautiful, fast, and exactly what the Modern MERN Stack deserves.",
+    "published_at": "2026-04-03T08:43:40.611781+00:00",
+    "blog_categories": {
+      "name": "MERN Stack",
+      "slug": "mern-stack"
+    }
+  },
+  {
+    "id": "2df98c1e-9860-4643-b850-0c69b1e8c56b",
+    "slug": "socketio-vs-sse-realtime-mern-stack",
+    "title": "20. Building Real-Time Bidirectional Apps: Socket.io vs. Server-Sent Events (SSE)",
+    "excerpt": "Do you truly need Websockets for real-time applications? How SSE drops massive server overhead for uni-directional streaming.",
+    "content": "## Real-Time MERN Requirements\r\nLet's build a stock dashboard. Prices change rapidly, and users need instant UI changes. Naturally, everyone's instinct is to immediately wrap the Express server with **Socket.io**.\r\n\r\n### The Overhead of Websockets\r\nWebsockets upgrade standard HTTP into a heavy bidirectional channel. It maintains constant open state on the frontend and backend, drastically inflating RAM usage and disrupting standard containerized stateless deployments in Kubernetes.\r\n\r\n### Validating the Flow\r\nDoes the user *send* rapid streams of data to the server?\r\n* **Chat Applications / Multiplayer Games:** Yes, full duplex Websockets.\r\n* **Stock Trackers / Notification Feeds:** No! \r\n\r\n### Server-Sent Events (SSE) \r\nSSE fundamentally relies on standard HTTP. The client requests a feed, and the server keeps the HTTP response stream unilaterally open, pushing events sequentially directly down the pipe. It effortlessly connects, parses natively via browser `EventSource`, and sidesteps complex proxy and firewall issues plaguing websockets. Know the architecture requirement before you build!",
+    "published_at": "2026-04-03T08:27:00.611781+00:00",
+    "blog_categories": {
+      "name": "MERN Stack",
+      "slug": "mern-stack"
+    }
+  },
+  {
+    "id": "d9e17d7c-85e2-447f-ad0a-290da4e570da",
+    "slug": "recursion-backtracking-patterns",
+    "title": "Recursion & Backtracking: Patterns Every Developer Should Know",
+    "excerpt": "Master recursion and backtracking with patterns for subsets, permutations, N-Queens, and Sudoku solver.",
+    "content": "# Recursion & Backtracking\n\nRecursion is the foundation of many algorithms. Backtracking extends recursion to explore and prune solution spaces.\n\n## Recursion Basics\n\nA recursive function calls itself with a smaller input:\n\n```javascript\nfunction factorial(n) {\n    if (n <= 1) return 1;\n    return n * factorial(n - 1);\n}\n```\n\n## The Backtracking Template\n\n```\nfunction backtrack(state, choices):\n    if isGoal(state):\n        addToResult(state)\n        return\n    for choice in choices:\n        if isValid(choice):\n            makeChoice(choice)\n            backtrack(newState, remainingChoices)\n            undoChoice(choice)\n```\n\n## Classic Problems\n\n### 1. Generate All Subsets\n\n```javascript\nfunction subsets(nums) {\n    const result = [];\n    function bt(start, current) {\n        result.push([...current]);\n        for (let i = start; i < nums.length; i++) {\n            current.push(nums[i]);\n            bt(i + 1, current);\n            current.pop();\n        }\n    }\n    bt(0, []);\n    return result;\n}\n```\n\n### 2. Permutations\nGenerate all orderings of elements.\n\n### 3. N-Queens\nPlace N queens on an NxN chessboard so no two attack each other.\n\n### 4. Sudoku Solver\nFill a 9x9 grid following Sudoku rules using constraint-based backtracking.\n\n## Key Insights\n\n- **Base case** prevents infinite recursion\n- **Pruning** makes backtracking efficient\n- Visualize the **recursion tree** to understand flow\n- Time complexity is often **exponential** — optimize with memoization\n\n---\n*Written by Shalini Kumari | Alard University*",
+    "published_at": "2026-02-22T12:11:02.767015+00:00",
+    "blog_categories": {
+      "name": "DSA",
+      "slug": "dsa"
+    }
+  },
+  {
+    "id": "f80869fa-5936-473a-834e-d1018e192734",
+    "slug": "css-grid-flexbox-mastery",
+    "title": "CSS Grid vs Flexbox: When to Use Each and Why",
+    "excerpt": "A visual guide to CSS Grid and Flexbox with practical layout examples and decision-making tips.",
+    "content": "# CSS Grid vs Flexbox\n\nBoth are powerful CSS layout tools, but they serve different purposes.\n\n## Flexbox — One-Dimensional Layout\n\nFlexbox works along a **single axis** (row or column).\n\n```css\n.container {\n    display: flex;\n    justify-content: space-between;\n    align-items: center;\n    gap: 1rem;\n}\n```\n\nBest for:\n- Navigation bars\n- Card rows\n- Centering content\n- Flexible spacing\n\n## CSS Grid — Two-Dimensional Layout\n\nGrid works along **both axes** simultaneously.\n\n```css\n.grid {\n    display: grid;\n    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));\n    gap: 2rem;\n}\n```\n\nBest for:\n- Page layouts\n- Card grids\n- Dashboard designs\n- Complex arrangements\n\n## Decision Guide\n\n| Scenario | Flexbox | Grid |\n|----------|---------|------|\n| Navbar | Yes | No |\n| Card grid | No | Yes |\n| Centering | Yes | Yes |\n| Sidebar layout | No | Yes |\n| Inline elements | Yes | No |\n\n## Pro Tip: Combine Both\n\nUse Grid for the overall page layout, and Flexbox for component-level alignment.\n\n```css\n.page { display: grid; grid-template-columns: 250px 1fr; }\n.header { display: flex; justify-content: space-between; }\n```\n\n---\n*Written by Shalini Kumari | Alard University*",
+    "published_at": "2026-02-21T12:12:28.296621+00:00",
+    "blog_categories": {
+      "name": "Web Development",
+      "slug": "web-dev"
+    }
+  },
+  {
+    "id": "3eee9ed2-8a60-4a60-a423-f2046012278b",
+    "slug": "docker-containerization-basics",
+    "title": "Docker for Beginners: Containerize Your Applications",
+    "excerpt": "Learn Docker fundamentals — images, containers, Dockerfile, and docker-compose for modern development workflows.",
+    "content": "# Docker for Beginners\n\nDocker packages your application and all its dependencies into a portable **container**.\n\n## Why Docker?\n\n- **Consistency** — Works the same everywhere\n- **Isolation** — Each app runs in its own container\n- **Portability** — Ship containers to any cloud\n- **Speed** — Containers start in seconds\n\n## Key Concepts\n\n- **Image** — Blueprint/template (read-only)\n- **Container** — Running instance of an image\n- **Dockerfile** — Instructions to build an image\n- **Registry** — Hub to store/share images (Docker Hub)\n\n## Dockerfile Example\n\n```dockerfile\nFROM node:18-alpine\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci --only=production\nCOPY . .\nEXPOSE 3000\nCMD [\"node\", \"server.js\"]\n```\n\n## Essential Commands\n\n```bash\ndocker build -t my-app .\ndocker run -d -p 3000:3000 --name my-app my-app\ndocker ps\ndocker logs my-app\ndocker stop my-app\n```\n\n## Docker Compose\n\nRun multi-container applications:\n\n```yaml\nversion: \"3.8\"\nservices:\n  app:\n    build: .\n    ports:\n      - \"3000:3000\"\n    depends_on:\n      - db\n  db:\n    image: mongo:6\n    volumes:\n      - mongo-data:/data/db\nvolumes:\n  mongo-data:\n```\n\n---\n*Written by Shalini Kumari | Alard University*",
+    "published_at": "2026-02-20T12:12:28.296621+00:00",
+    "blog_categories": {
+      "name": "Cloud & DevOps",
+      "slug": "cloud"
+    }
+  },
+  {
+    "id": "340353d4-8f60-4da2-830c-1ee10d17a09d",
+    "slug": "aws-ec2-s3-getting-started",
+    "title": "Getting Started with AWS: EC2 and S3 for Developers",
+    "excerpt": "A practical guide to launching EC2 instances and using S3 for storage — essential AWS services every developer should know.",
+    "content": "# Getting Started with AWS: EC2 and S3\n\nAmazon Web Services powers the majority of the internet. Let us explore two core services.\n\n## EC2 — Elastic Compute Cloud\n\nEC2 provides virtual servers (instances) in the cloud.\n\n### Launching an Instance\n\n1. Choose an **AMI** (Amazon Machine Image) — e.g., Ubuntu 22.04\n2. Select **instance type** — t2.micro (free tier)\n3. Configure **security group** — Allow SSH (22), HTTP (80), HTTPS (443)\n4. Create a **key pair** for SSH access\n5. Launch!\n\n### Connecting via SSH\n\n```bash\nssh -i my-key.pem ec2-user@<public-ip>\n```\n\n## S3 — Simple Storage Service\n\nS3 is object storage for files, images, backups, and static websites.\n\n### Key Concepts\n\n- **Bucket** — Container for objects\n- **Object** — File + metadata\n- **Key** — Unique identifier (file path)\n\n### Using AWS SDK\n\n```javascript\nconst { S3Client, PutObjectCommand } = require(\"@aws-sdk/client-s3\");\n\nconst client = new S3Client({ region: \"ap-south-1\" });\n\nasync function uploadFile(buffer, key) {\n    await client.send(new PutObjectCommand({\n        Bucket: \"my-app-bucket\",\n        Key: key,\n        Body: buffer,\n        ContentType: \"image/jpeg\"\n    }));\n}\n```\n\n## Cost Optimization\n\n- Use **free tier** (750 hrs/month t2.micro)\n- Enable **S3 lifecycle rules** for old data\n- Use **spot instances** for batch jobs\n\n---\n*Written by Shalini Kumari | Alard University*",
+    "published_at": "2026-02-19T12:12:28.296621+00:00",
+    "blog_categories": {
+      "name": "Cloud & DevOps",
+      "slug": "cloud"
+    }
+  },
+  {
+    "id": "d483aeb9-60be-42a0-95dd-d24acd8154fc",
+    "slug": "mongodb-aggregation-pipeline",
+    "title": "MongoDB Aggregation Pipeline: From Basics to Advanced Queries",
+    "excerpt": "Learn MongoDB aggregation framework with $match, $group, $lookup, and real-world pipeline examples.",
+    "content": "# MongoDB Aggregation Pipeline\n\nThe aggregation pipeline is MongoDB's most powerful feature for data analysis and transformation.\n\n## Pipeline Stages\n\nEach stage transforms the data and passes it to the next:\n\n```javascript\ndb.orders.aggregate([\n    { $match: { status: \"completed\" } },\n    { $group: { _id: \"$customerId\", total: { $sum: \"$amount\" } } },\n    { $sort: { total: -1 } },\n    { $limit: 10 }\n]);\n```\n\n## Key Stages\n\n### $match — Filter documents\n```javascript\n{ $match: { age: { $gte: 18 }, city: \"Mumbai\" } }\n```\n\n### $group — Aggregate values\n```javascript\n{ $group: {\n    _id: \"$department\",\n    avgSalary: { $avg: \"$salary\" },\n    count: { $sum: 1 }\n}}\n```\n\n### $lookup — Join collections\n```javascript\n{ $lookup: {\n    from: \"users\",\n    localField: \"userId\",\n    foreignField: \"_id\",\n    as: \"userInfo\"\n}}\n```\n\n### $project — Shape output\n```javascript\n{ $project: {\n    name: 1,\n    fullName: { $concat: [\"$firstName\", \" \", \"$lastName\"] },\n    _id: 0\n}}\n```\n\n## Performance Tips\n\n1. Place `$match` early to reduce documents\n2. Use indexes for `$match` and `$sort`\n3. Use `$project` to limit fields\n4. Consider `allowDiskUse` for large datasets\n\n---\n*Written by Shalini Kumari | Alard University*",
+    "published_at": "2026-02-18T12:12:28.296621+00:00",
+    "blog_categories": {
+      "name": "MERN Stack",
+      "slug": "mern-stack"
+    }
+  },
+  {
+    "id": "4b98e91f-58db-40ce-b9a6-34df509c283f",
+    "slug": "building-rest-api-nodejs",
+    "title": "Building a RESTful API with Node.js and Express",
+    "excerpt": "Step-by-step guide to building production-ready REST APIs with Express.js, middleware, and error handling.",
+    "content": "# Building a REST API with Node.js and Express\n\nExpress.js makes it simple to build robust APIs.\n\n## Project Setup\n\n```bash\nnpm init -y\nnpm install express cors dotenv\nnpm install -D nodemon\n```\n\n## Basic Server\n\n```javascript\nconst express = require(\"express\");\nconst cors = require(\"cors\");\nconst app = express();\n\napp.use(cors());\napp.use(express.json());\n\napp.get(\"/api/health\", (req, res) => {\n    res.json({ status: \"ok\", timestamp: new Date() });\n});\n\napp.listen(3000, () => console.log(\"Server running on port 3000\"));\n```\n\n## CRUD Routes\n\n```javascript\napp.get(\"/api/items\", async (req, res) => { /* fetch all */ });\napp.get(\"/api/items/:id\", async (req, res) => { /* fetch one */ });\napp.post(\"/api/items\", async (req, res) => { /* create */ });\napp.put(\"/api/items/:id\", async (req, res) => { /* update */ });\napp.delete(\"/api/items/:id\", async (req, res) => { /* delete */ });\n```\n\n## Middleware Pattern\n\n```javascript\nconst authenticate = (req, res, next) => {\n    const token = req.headers.authorization;\n    if (!token) return res.status(401).json({ error: \"Unauthorized\" });\n    next();\n};\n\napp.use(\"/api/protected\", authenticate);\n```\n\n## Error Handling\n\n```javascript\napp.use((err, req, res, next) => {\n    console.error(err.stack);\n    res.status(500).json({ error: \"Internal Server Error\" });\n});\n```\n\n---\n*Written by Shalini Kumari | Alard University*",
+    "published_at": "2026-02-17T12:11:42.573588+00:00",
+    "blog_categories": {
+      "name": "MERN Stack",
+      "slug": "mern-stack"
+    }
+  },
+  {
+    "id": "3f3acc7c-71ac-4e60-b907-0342681c96d4",
+    "slug": "react-hooks-deep-dive",
+    "title": "React Hooks Deep Dive: useState, useEffect, and Custom Hooks",
+    "excerpt": "A comprehensive guide to React hooks with practical examples and patterns for building modern React apps.",
+    "content": "# React Hooks Deep Dive\n\nHooks revolutionized React by letting you use state and lifecycle features in function components.\n\n## useState — Managing State\n\n```jsx\nconst [count, setCount] = useState(0);\n\n// Updater function form (recommended)\nsetCount(prev => prev + 1);\n```\n\n## useEffect — Side Effects\n\n```jsx\nuseEffect(() => {\n    const controller = new AbortController();\n    fetch(\"/api/data\", { signal: controller.signal })\n        .then(res => res.json())\n        .then(setData);\n    return () => controller.abort();\n}, [dependency]);\n```\n\n## useMemo and useCallback\n\n- `useMemo` — Memoize expensive calculations\n- `useCallback` — Memoize functions to prevent re-renders\n\n## Custom Hooks\n\nBuild reusable logic:\n\n```jsx\nfunction useWindowSize() {\n    const [size, setSize] = useState({ width: 0, height: 0 });\n    useEffect(() => {\n        const handler = () => setSize({\n            width: window.innerWidth,\n            height: window.innerHeight\n        });\n        handler();\n        window.addEventListener(\"resize\", handler);\n        return () => window.removeEventListener(\"resize\", handler);\n    }, []);\n    return size;\n}\n```\n\n## Rules of Hooks\n\n1. Only call hooks at the **top level**\n2. Only call hooks from **React functions**\n3. Custom hooks must start with **use**\n\n---\n*Written by Shalini Kumari | Alard University*",
+    "published_at": "2026-02-16T12:11:42.573588+00:00",
+    "blog_categories": {
+      "name": "MERN Stack",
+      "slug": "mern-stack"
+    }
+  },
+  {
+    "id": "f3d07c4a-1eb4-45ad-90a2-86bb4f1b807e",
+    "slug": "designing-url-shortener",
+    "title": "System Design: Designing a URL Shortener Like Bit.ly",
+    "excerpt": "Step-by-step system design of a URL shortener service covering hashing, database schema, and scaling strategies.",
+    "content": "# Designing a URL Shortener\n\nLet us design a URL shortener like Bit.ly — a classic system design interview question.\n\n## Requirements\n\n### Functional\n- Shorten a long URL to short URL\n- Redirect short URL to original URL\n- Analytics (click count, location)\n\n### Non-Functional\n- Low latency redirects\n- High availability\n- Handle 100M URLs\n\n## High-Level Design\n\n```\nClient -> API Gateway -> App Server -> Database\n                                    -> Cache (Redis)\n```\n\n## URL Encoding\n\nUse **Base62 encoding** (a-z, A-Z, 0-9) for 6-character short codes:\n- 62^6 = ~56 billion unique URLs\n\n## Database Schema\n\n```sql\nCREATE TABLE urls (\n    id BIGINT PRIMARY KEY,\n    short_code VARCHAR(10) UNIQUE,\n    original_url TEXT NOT NULL,\n    created_at TIMESTAMP DEFAULT NOW(),\n    click_count INT DEFAULT 0\n);\n```\n\n## Scaling Strategies\n\n1. **Cache hot URLs** in Redis\n2. **Database sharding** by short_code\n3. **CDN** for static redirect pages\n4. **Rate limiting** to prevent abuse\n\n---\n*Written by Shalini Kumari | Alard University*",
+    "published_at": "2026-02-15T12:11:42.573588+00:00",
+    "blog_categories": {
+      "name": "System Design",
+      "slug": "system-design"
+    }
+  },
+  {
+    "id": "f1d6e938-5700-4497-9181-3ab335d81450",
+    "slug": "system-design-fundamentals",
+    "title": "System Design Fundamentals: Building Scalable Systems",
+    "excerpt": "An introduction to system design concepts — load balancers, caching, databases, and designing for scale.",
+    "content": "# System Design Fundamentals\n\nSystem design is about building software that scales. Here are the key building blocks.\n\n## Load Balancing\n\nDistributes incoming traffic across multiple servers. Common algorithms:\n- **Round Robin** — Requests go to each server in order\n- **Least Connections** — Route to the server with fewest active connections\n- **IP Hash** — Route based on client IP\n\n## Caching\n\nStore frequently accessed data in memory for fast retrieval.\n\n- **Client-side cache** — Browser cache, service workers\n- **CDN** — Cache static assets near users\n- **Application cache** — Redis, Memcached\n- **Database cache** — Query result caching\n\n## Database Design\n\n### SQL vs NoSQL\n\n| Feature | SQL | NoSQL |\n|---------|-----|-------|\n| Schema | Fixed | Flexible |\n| Scaling | Vertical | Horizontal |\n| ACID | Full | Eventual consistency |\n| Use Case | Transactions | Big data, real-time |\n\n## Key Concepts\n\n- **CAP Theorem** — Consistency, Availability, Partition Tolerance (pick 2)\n- **Horizontal vs Vertical Scaling**\n- **Microservices vs Monolith**\n- **Message Queues** — Kafka, RabbitMQ for async processing\n\n---\n*Written by Shalini Kumari | Alard University*",
+    "published_at": "2026-02-14T12:11:42.573588+00:00",
+    "blog_categories": {
+      "name": "System Design",
+      "slug": "system-design"
+    }
+  },
+  {
+    "id": "11ece81e-2f3e-46a5-a667-05c3612908d8",
+    "slug": "dynamic-programming-beginners",
+    "title": "Dynamic Programming for Beginners: Think in Subproblems",
+    "excerpt": "A beginner-friendly guide to dynamic programming with step-by-step breakdown of classic problems.",
+    "content": "# Dynamic Programming for Beginners\n\nDynamic Programming (DP) is about breaking a problem into **overlapping subproblems** and storing their results.\n\n## The Two Properties\n\n1. **Optimal Substructure** — The optimal solution can be built from optimal solutions of subproblems.\n2. **Overlapping Subproblems** — The same subproblems are solved multiple times.\n\n## Fibonacci — The Classic Example\n\n```javascript\nfunction fib(n, memo = {}) {\n    if (n <= 1) return n;\n    if (memo[n]) return memo[n];\n    memo[n] = fib(n - 1, memo) + fib(n - 2, memo);\n    return memo[n];\n}\n```\n\n## Classic DP Problems\n\n- **0/1 Knapsack** — Maximize value within weight capacity\n- **Longest Common Subsequence** — Find longest matching subsequence\n- **Coin Change** — Minimum coins to make a target sum\n- **Climbing Stairs** — Count ways to reach the top\n\n## My Approach to DP\n\n1. Define the **state** clearly\n2. Write the **recurrence relation**\n3. Identify the **base case**\n4. Choose **top-down** (memoization) or **bottom-up** (tabulation)\n\n---\n*Written by Shalini Kumari | Alard University*",
+    "published_at": "2026-02-13T12:11:02.767015+00:00",
+    "blog_categories": {
+      "name": "DSA",
+      "slug": "dsa"
+    }
+  },
+  {
+    "id": "a74300cf-cd43-4aea-8036-747bdc21e16e",
+    "slug": "graph-traversal-bfs-dfs",
+    "title": "Graph Traversal: BFS vs DFS Explained with Real Examples",
+    "excerpt": "Understanding BFS and DFS graph traversal algorithms with practical examples, time complexity, and when to use which.",
+    "content": "# Graph Traversal: BFS vs DFS\n\nGraphs are everywhere — social networks, maps, dependency resolution. Mastering BFS and DFS is essential for any developer.\n\n## BFS (Breadth-First Search)\n\nBFS explores **level by level**. It uses a **queue** and is ideal for:\n- Shortest path in unweighted graphs\n- Level-order traversal\n- Finding connected components\n\n```cpp\nvoid bfs(int start, vector<vector<int>>& adj) {\n    queue<int> q;\n    vector<bool> visited(adj.size(), false);\n    q.push(start);\n    visited[start] = true;\n    while (!q.empty()) {\n        int node = q.front(); q.pop();\n        for (int neighbor : adj[node]) {\n            if (!visited[neighbor]) {\n                visited[neighbor] = true;\n                q.push(neighbor);\n            }\n        }\n    }\n}\n```\n\n## DFS (Depth-First Search)\n\nDFS explores **as deep as possible** before backtracking. It uses a **stack** (or recursion).\n\nBest for:\n- Cycle detection\n- Topological sort\n- Path finding in mazes\n\n## When to Use Which?\n\n| Use Case | BFS | DFS |\n|----------|-----|-----|\n| Shortest path (unweighted) | Yes | No |\n| Cycle detection | Yes | Yes |\n| Topological sort | No | Yes |\n| Connected components | Yes | Yes |\n\n---\n*Written by Shalini Kumari | Alard University*",
+    "published_at": "2026-02-12T12:11:02.767015+00:00",
+    "blog_categories": {
+      "name": "DSA",
+      "slug": "dsa"
+    }
+  },
+  {
+    "id": "34c0c280-fd53-4cd2-a3cd-c2f12c39b365",
+    "slug": "mastering-binary-search",
+    "title": "Mastering Binary Search: The Foundation of Efficient Algorithms",
+    "excerpt": "A deep dive into binary search — from basic implementation to advanced variations like lower bound, upper bound, and search in rotated arrays.",
+    "content": "# Mastering Binary Search\n\nBinary Search is one of the most fundamental algorithms in computer science. It reduces the search space by half in every step, achieving **O(log n)** time complexity.\n\n## Why Binary Search Matters\n\nIn interviews and competitive programming, Binary Search is everywhere — from finding elements in sorted arrays to solving optimization problems using \"Binary Search on Answer.\"\n\n## Basic Implementation\n\n```cpp\nint binarySearch(vector<int>& arr, int target) {\n    int lo = 0, hi = arr.size() - 1;\n    while (lo <= hi) {\n        int mid = lo + (hi - lo) / 2;\n        if (arr[mid] == target) return mid;\n        else if (arr[mid] < target) lo = mid + 1;\n        else hi = mid - 1;\n    }\n    return -1;\n}\n```\n\n## Variations\n\n### Lower Bound\nFind the first position where `arr[mid] >= target`.\n\n### Upper Bound\nFind the first position where `arr[mid] > target`.\n\n### Search in Rotated Sorted Array\nIdentify which half is sorted, then decide which half to search.\n\n## Key Takeaways\n\n- Always use `lo + (hi - lo) / 2` to avoid overflow\n- Think about the **search space** — what are you searching for?\n- Binary Search on Answer is a powerful technique for optimization problems\n\n---\n*Written by Shalini Kumari | Alard University*",
+    "published_at": "2026-02-11T12:11:02.767015+00:00",
+    "blog_categories": {
+      "name": "DSA",
+      "slug": "dsa"
+    }
+  }
+]

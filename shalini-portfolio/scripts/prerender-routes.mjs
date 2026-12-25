@@ -1,19 +1,35 @@
-import { copyFileSync, existsSync, mkdirSync } from "node:fs"
-import { resolve } from "node:path"
-
-const distDir = resolve(process.cwd(), "dist")
-const indexHtml = resolve(distDir, "index.html")
-const routes = ["about", "skills", "projects", "resume", "contact"]
-
-if (!existsSync(indexHtml)) {
-  console.error("dist/index.html not found. Run build before prerender.")
-  process.exit(1)
+import { build } from "vite";
+import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { dirname } from "node:path";
+await build({
+  build: {
+    ssr: "src/render.jsx",
+    outDir: "dist/.ssr",
+    copyPublicDir: false,
+    write: false,
+  },
+  ssr: { noExternal: ["react-syntax-highlighter"] },
+}).then(async (result) => {
+  const entry = result.output.find((chunk) => chunk.isEntry);
+  await writeFile("node_modules/.bytepress-render.mjs", entry.code);
+});
+const { paths, render } = await import("../node_modules/.bytepress-render.mjs");
+const template = await readFile("dist/index.html", "utf8");
+for (const path of [...paths, "/404"]) {
+  if (!/^\/(?:[\w-]+(?:\/[\w-]+)?)?$/.test(path)) throw Error(path);
+  const target = "dist" + (path === "/" ? "/index" : path) + ".html";
+  await mkdir(dirname(target), { recursive: true });
+  await writeFile(target, render(path, template));
 }
-
-for (const route of routes) {
-  const routeDir = resolve(distDir, route)
-  mkdirSync(routeDir, { recursive: true })
-  copyFileSync(indexHtml, resolve(routeDir, "index.html"))
-}
-
-console.log(`Generated static route entries: ${routes.map((r) => `/${r}`).join(", ")}`)
+const base = "https://www.shalinikumari.in";
+await writeFile(
+  "dist/sitemap.xml",
+  '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    paths.map((p) => "<url><loc>" + base + p + "</loc></url>").join("\n") +
+    "\n</urlset>",
+);
+await writeFile(
+  "dist/robots.txt",
+  "User-agent: *\nAllow: /\nSitemap: " + base + "/sitemap.xml\n",
+);
+console.log(paths.length, "pages plus 404");
