@@ -1,3 +1,4 @@
+import ConsoleTools from "./bytepress/ConsoleTools";
 import { Finder } from "./bytepress/Explorer";
 import { useState, useRef, useEffect } from "react";
 import {
@@ -89,8 +90,12 @@ export default function App({ path, html }) {
               {name}
             </a>
           ))}
+          <a className="mobileContact" href="/contact">
+            Get in touch ↗
+          </a>
         </nav>
-        <Finder closeMenu={() => set(false)} />{" "}
+        <Finder closeMenu={() => set(false)} />
+        <ConsoleTools closeMenu={() => set(false)} />
         <a
           href="/contact"
           aria-current={path === "/contact" ? "page" : undefined}

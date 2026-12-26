@@ -13,3 +13,4 @@ const html = root.querySelector(".prose")?.innerHTML;
 const page = <App path={path} html={html} />;
 if (root.hasChildNodes()) hydrateRoot(root, page);
 else createRoot(root).render(page);
+import "./bytepress/modes.css";

@@ -4,12 +4,22 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <meta name="theme-color" content="#f4f1e9"/>
+<script>
+try {
+  const root = document.documentElement
+  if (localStorage.getItem("byte-night") === "on") {
+    root.classList.add("night")
+    document.querySelector('meta[name="theme-color"]').content = "#10151e"
+  }
+  if (sessionStorage.getItem("byte-rain") === "on") root.classList.add("rain")
+} catch {}
+</script>
 <link rel="icon" href="/byte/sk.svg" type="image/svg+xml"/>
 <link rel="preload" as="font" type="font/ttf" href="/byte/outfit.ttf" crossorigin/>
 <link rel="manifest" href="/site.webmanifest"/>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
 <noscript><style>
-body .menu,body .find,body .controls,body .tabs,body .flow,body form,body .copyCode,body .reading button,body .blog label,body .dsa label,body .dsa button,body .projects button{display:none}
+body .tools,body .menu,body .find,body .controls,body .tabs,body .flow,body form,body .copyCode,body .reading button,body .blog label,body .dsa label,body .dsa button,body .projects button{display:none}
 body .walk button,body .walk .rail,body .rotation{display:none}
 body .explanation .trace[hidden],body .skill-group[hidden]{display:block}
 @media(max-width:1060px){body header{height:auto;flex-wrap:wrap;padding:12px 0}body nav{order:3;display:flex;flex-wrap:wrap;gap:0 14px;width:100%;justify-content:start}}

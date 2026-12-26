@@ -174,7 +174,8 @@ export function Finder({ closeMenu }) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         if (dialog.current.open) dialog.current.close();
-        else document.querySelector(".find").click();
+        else if (!document.querySelector("dialog[open]"))
+          document.querySelector(".find").click();
       }
     };
     document.addEventListener("keydown", shortcut);
