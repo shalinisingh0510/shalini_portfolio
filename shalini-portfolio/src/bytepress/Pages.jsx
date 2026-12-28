@@ -3,6 +3,7 @@ import { useState } from "react";
 import Stage from "./Stage";
 import { work, history, stack, github, linked, email, posts } from "./content";
 import { Profiles, Walkthrough } from "./Showcase";
+import { portrait } from "./portrait";
 const digits = (i) => String(i + 1).padStart(2, "0");
 function Section({ title, href, children }) {
   return (
@@ -80,7 +81,23 @@ export function About() {
     <>
       <section>
         <div>
-          <small>About / Pune, India</small>
+          <figure className="byline">
+            <a href={portrait} aria-label="Open Shalini Kumari’s full portrait">
+              <span className="crop">
+                <img
+                  src={portrait}
+                  width="899"
+                  height="1599"
+                  decoding="async"
+                  alt="Portrait of Shalini Kumari"
+                />
+              </span>
+            </a>
+            <figcaption>
+              <strong>Shalini Kumari</strong>
+              <small>About / Pune, India</small>
+            </figcaption>
+          </figure>
           <h1>Hi, I’m Shalini.</h1>
           <p>
             I study electronics and telecommunication engineering at Alard
@@ -107,10 +124,7 @@ export function About() {
               onClick={() => setShot(false)}
             >
               <span className="crop">
-                <img
-                  src="/shalini-kumari-alard-university.jpg"
-                  alt="Shalini Kumari"
-                />
+                <img src={portrait} alt="Shalini Kumari" />
               </span>
               Pune, India
             </button>

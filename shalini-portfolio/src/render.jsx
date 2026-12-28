@@ -1,6 +1,7 @@
 import { articleTitles } from "./bytepress/titles";
 import { renderToString, renderToStaticMarkup } from "react-dom/server";
 import App from "./App";
+import { portrait } from "./bytepress/portrait";
 import ArticleText from "./bytepress/Markdown";
 import {
   pages,
@@ -38,7 +39,7 @@ export function render(path, template) {
     url: base + "/",
     sameAs: [github, linked],
     jobTitle: "Software Developer",
-    image: base + "/shalini-kumari-alard-university.jpg",
+    image: base + portrait,
   };
   const project = kind === "detail" ? work[index] : null;
   const trail = [
@@ -83,7 +84,20 @@ export function render(path, template) {
     url,
     image,
     author,
-    ...(kind === "about" ? { mainEntity: author } : {}),
+    ...(kind === "about"
+      ? {
+          mainEntity: author,
+          image: author.image,
+          primaryImageOfPage: {
+            "@type": "ImageObject",
+            contentUrl: author.image,
+            url: author.image,
+            width: 899,
+            height: 1599,
+            caption: "Shalini Kumari, backend and AI developer in Pune, India",
+          },
+        }
+      : {}),
     inLanguage: "en",
     ...(kind === "home"
       ? {

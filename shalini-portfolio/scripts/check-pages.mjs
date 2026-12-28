@@ -55,6 +55,16 @@ for (const url of urls) {
     html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1],
   );
   assert.equal(data.url, url);
+  if (path === "/about") {
+    assert.equal(data.image, data.mainEntity.image);
+    assert.equal(data.primaryImageOfPage.contentUrl, data.image);
+    assert(html.includes('<img src="' + new URL(data.image).pathname + '"'));
+    assert(
+      read("sitemap.xml").includes(
+        `<loc>${url}</loc><image:image><image:loc>${data.image}</image:loc>`,
+      ),
+    );
+  }
   assert.equal(new URL(url).origin, "https://www.shalinikumari.in");
   assert.equal(html.match(/rel="canonical"/g)?.length, 1);
   assert(html.includes('property="og:url" content="' + url + '"'));

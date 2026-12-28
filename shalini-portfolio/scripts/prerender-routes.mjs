@@ -1,6 +1,7 @@
 import { build } from "vite";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { dirname } from "node:path";
+import { portrait } from "../src/bytepress/portrait.js";
 await build({
   build: {
     ssr: "src/render.jsx",
@@ -24,8 +25,16 @@ for (const path of [...paths, "/404"]) {
 const base = "https://www.shalinikumari.in";
 await writeFile(
   "dist/sitemap.xml",
-  '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-    paths.map((p) => "<url><loc>" + base + p + "</loc></url>").join("\n") +
+  '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' +
+    paths
+      .map((p) => {
+        const photo =
+          p === "/about"
+            ? `<image:image><image:loc>${base}${portrait}</image:loc></image:image>`
+            : "";
+        return `<url><loc>${base}${p}</loc>${photo}</url>`;
+      })
+      .join("\n") +
     "\n</urlset>",
 );
 await writeFile(
