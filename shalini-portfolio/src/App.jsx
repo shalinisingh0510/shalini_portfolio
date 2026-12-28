@@ -35,7 +35,6 @@ const links = {
   experience: "Experience",
   dsa: "DSA",
   blog: "Writing",
-  resume: "Résumé",
 };
 export default function App({ path, html }) {
   const [open, set] = useState(false);

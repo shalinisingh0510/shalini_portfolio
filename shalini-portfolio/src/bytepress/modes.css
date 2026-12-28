@@ -404,6 +404,7 @@ header .find {
 .shell .prompt:focus-within {
   border-top-color: #8cf2cc;
 }
+.aiMark { color: #8df0ca; }
 @media (prefers-reduced-motion: reduce) {
   .reply {
     animation: none;

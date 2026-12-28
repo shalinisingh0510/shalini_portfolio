@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { answer } from "./answers";
 export default function Terminal({ close }) {
   const [log, set] = useState([]);
+  const [thinking, setThinking] = useState(false);
   const input = useRef(null),
     output = useRef(null),
     cursor = useRef(0),
@@ -20,14 +21,48 @@ export default function Terminal({ close }) {
       : 0;
     cursor.current = log.length;
   }, [log]);
-  function run(value) {
+  async function run(value) {
     const question = value.trim();
-    if (!question) return;
+    if (!question || thinking) return;
     input.current.value = "";
     input.current.focus();
     if (/^clear$/i.test(question)) return set([]);
     if (/^exit$/i.test(question)) return close();
-    set((prev) => [...prev.slice(-49), { question, ...answer(question) }]);
+    const local = answer(question);
+    set((prev) => [...prev.slice(-49), { question, ...local }]);
+    setThinking(true);
+    try {
+      const history = [...log.slice(-6), { role: "user", content: question }].map(
+        ({ role, content, question: oldQuestion, text }) => ({
+          role: role || (oldQuestion ? "user" : "assistant"),
+          content: content || (oldQuestion ? oldQuestion : text),
+        }),
+      );
+      const response = await fetch("/api/terminal", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ question, history }),
+      });
+      if (!response.ok || !response.body) return;
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let text = "";
+      set((prev) => [...prev.slice(0, -1), { question: "", text: "", ai: true }]);
+      while (true) {
+        const { value: chunk, done } = await reader.read();
+        if (done) break;
+        text += decoder.decode(chunk, { stream: true });
+        set((prev) => {
+          const next = [...prev];
+          next[next.length - 1] = { question: "", text, ai: true };
+          return next;
+        });
+      }
+    } catch {
+      // The curated local answer stays visible if AI is unavailable.
+    } finally {
+      setThinking(false);
+    }
   }
   function recall(e) {
     if (!["ArrowUp", "ArrowDown"].includes(e.key) || !log.length) return;
@@ -72,13 +107,13 @@ export default function Terminal({ close }) {
           I search her portfolio on this device. Try “What did Shalini build
           with Python?” or type <b>help</b>.
         </div>
-        {log.map(({ question, text, links }, i) => (
+        {log.map(({ question, text, links, ai }, i) => (
           <div className="exchange" key={i}>
-            <div>
+            {question && <div>
               <b>guest ~ $</b> {question}
-            </div>
+            </div>}
             <div className="reply">
-              {text}
+              {ai && <b className="aiMark">AI · </b>}{text}
               {links?.map(([label, url]) => (
                 <a key={url} href={url}>
                   {label} ↗
@@ -90,7 +125,7 @@ export default function Terminal({ close }) {
       </div>
       <div className="suggest">
         {["whoami", "projects", "skills", "experience", "contact"].map((s) => (
-          <button key={s} onClick={() => run(s)}>
+          <button key={s} onClick={() => void run(s)} disabled={thinking}>
             {s}
           </button>
         ))}
@@ -99,7 +134,7 @@ export default function Terminal({ close }) {
         className="prompt"
         onSubmit={(e) => {
           e.preventDefault();
-          run(input.current.value);
+          void run(input.current.value);
         }}
       >
         <b aria-hidden="true">$</b>
@@ -112,6 +147,7 @@ export default function Terminal({ close }) {
           autoComplete="off"
           spellCheck="false"
           autoCapitalize="none"
+          disabled={thinking}
         />
         <button aria-label="Run command">↵</button>
       </form>

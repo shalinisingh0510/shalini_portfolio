@@ -47,6 +47,10 @@ for (const url of urls) {
   );
   assert.equal(html.match(/<h1\b/g)?.length, 1, path);
   assert(!html.includes("Manisha Singh"), path);
+  if (path === "/") {
+    assert(!html.includes('nav a href="/resume"'));
+    assert(html.includes('href="/resume">Résumé'));
+  }
   const data = JSON.parse(
     html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1],
   );

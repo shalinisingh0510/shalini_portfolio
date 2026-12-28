@@ -8,7 +8,7 @@ Use Node 22.12 or later and run `npm ci`, `npm run lint`, `npm run build:preview
 
 ## Production
 
-Run `npm run build` with VITE_SUPABASE_URL and either VITE_SUPABASE_ANON_KEY or VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY. Store the mail settings GMAIL_APP_PASSWORD, GMAIL_USER and CONTACT_TO_EMAIL only in the function environment. Never prefix mail credentials with VITE_.
+Run `npm run build` with VITE_SUPABASE_URL and either VITE_SUPABASE_ANON_KEY or VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY. Store the mail settings GMAIL_APP_PASSWORD, GMAIL_USER and CONTACT_TO_EMAIL only in the function environment. Never prefix mail credentials with VITE_. The terminal has an optional server-side AI path. Add `AI_GATEWAY_API_KEY` to the Vercel function environment to enable streamed AI answers grounded in the curated résumé, portfolio and public GitHub context. The terminal is lazy-loaded, and its local answer fallback still works when this key is absent or the provider is unavailable. Never expose this key with a `VITE_` prefix.
 
 The production build reads published articles, generates individual pages, creates robots.txt and the sitemap, and checks the generated HTML. Rebuild after publishing, updating or withdrawing an article. The optional short search titles in `src/bytepress/titles.js` do not replace article headlines. Project data and route metadata live in `src/bytepress/content.js`.
 
